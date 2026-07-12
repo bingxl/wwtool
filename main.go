@@ -60,7 +60,7 @@ func main() {
 }
 
 func setFont() {
-	os.Setenv("FYNE_FONT", "C:/Windows/Fonts/Deng.ttf")
+	os.Setenv("FYNE_FONT", "C:/Windows/Fonts/STKAITI.TTF")
 }
 
 func setMainMenu(w fyne.Window) {

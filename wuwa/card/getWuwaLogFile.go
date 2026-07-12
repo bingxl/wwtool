@@ -1,7 +1,8 @@
 package card
 
 import (
-	"bufio"
+	"fmt"
+	"io"
 	"log/slog"
 	"net/url"
 	"os"
@@ -56,30 +57,56 @@ func GetLinkFromLog(file string) (string, error) {
 	if !strings.Contains(file, wuwaLogFile) {
 		file = filepath.Join(file, wuwaLogFile)
 	}
-	f, err := os.Open(file)
+
+	fileContent, err := GetDecryptedClientLogContent(file)
 	if err != nil {
-		slog.Info(i18n.Printer.Sprintf("打开文件失败：%v", err.Error()))
+		slog.Info(i18n.Printer.Sprintf("读取文件失败：%v", err.Error()))
 		return "", err
 	}
-	defer f.Close()
+	matches := pattern.FindAllString(fileContent, -1)
+	if len(matches) > 0 {
+		return matches[len(matches)-1], nil // 返回最后一个匹配的链接
+	}
+	return "", fmt.Errorf("未找到抽卡链接")
 
-	scanner := bufio.NewScanner(f)
-	var link string
-	// 寻找日志文件中最新的链接
-	for scanner.Scan() {
-		line := scanner.Text()
-		txt := pattern.FindString(line)
+}
 
-		if pattern.MatchString(line) {
-			// slog.Info(pattern.FindString(line))
-			link = txt
+// ReadSharedFileBytes reads the entire file into a byte slice
+func ReadSharedFileBytes(path string) ([]byte, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
 
+	// Read the entire file
+	data, err := io.ReadAll(file)
+	if err != nil {
+		return nil, err
+	}
+
+	return data, nil
+}
+
+// GetDecryptedClientLogContent decrypts the file content
+func GetDecryptedClientLogContent(path string) (string, error) {
+	// Read the file bytes
+	bytes, err := ReadSharedFileBytes(path)
+	if err != nil {
+		return "", fmt.Errorf("failed to read file: %w", err)
+	}
+
+	// Process each byte
+	for i := 0; i < len(bytes); i++ {
+		// Decrypt the byte
+		byteVal := int(bytes[i])
+		if (byteVal&0x0F)%2 == 1 {
+			bytes[i] = byte(byteVal ^ 0xA5)
+		} else {
+			bytes[i] = byte(byteVal ^ 0xEF)
 		}
 	}
 
-	if err := scanner.Err(); err != nil {
-		slog.Info(i18n.Printer.Sprintf("读取文件失败：%v", err.Error()))
-	}
-	// slog.Info("all links", "links", link)
-	return link, err
+	// Convert to UTF-8 string
+	return string(bytes), nil
 }
