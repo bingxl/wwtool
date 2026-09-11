@@ -1,79 +1,66 @@
 package view
 
 import (
-	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/container"
-	"fyne.io/fyne/v2/dialog"
-	"fyne.io/fyne/v2/widget"
+	"github.com/gogpu/ui/primitives"
+	"github.com/gogpu/ui/widget"
 
 	"wwtool/i18n"
-	"wwtool/viewmodel"
 )
 
 // GenshinUI 创建原神游戏管理界面
-func GenshinUI(win fyne.Window) fyne.CanvasObject {
-	vm := viewmodel.NewGenshinViewModel()
-	// 游戏文件路径显示
-
-	// 选择游戏文件按钮
-	selectFileBtn := widget.NewButton(i18n.T("点击选择原神游戏本体文件"), func() {
-		dialog.ShowFileOpen(func(reader fyne.URIReadCloser, err error) {
-			if err == nil && reader != nil {
-				path := reader.URI().Path()
-				vm.SetGenshinPath(path)
-
-			}
-		}, win)
+func GenshinUI(win *Window) widget.Widget {
+	vm := win.State().Genshin()
+	// 选择游戏本体文件
+	selectFileBtn := normalButton(i18n.T("点击选择原神游戏本体文件"), func() {
+		win.PickFile(vm.GenshinPath, []string{".exe"}, func(path string) {
+			vm.SetGenshinPath(path)
+			win.Invalidate()
+		})
 	})
-	runGenshinBtn := widget.NewButton(i18n.T("运行原神游戏"), func() {
+
+	runGenshinBtn := primaryButton(i18n.T("运行原神游戏"), func() {
 		err := vm.RunGenshin()
 		info := "已发送运行指令"
 		if err != nil {
 			info = "运行原神游戏失败: " + err.Error()
 		}
-		ShowInfoWithAutoClose("info", info, win)
+		win.ShowInfoWithAutoClose("info", info)
 	})
-	runGenshinBtn.Importance = widget.HighImportance
 
 	// 服务器切换按钮
-	changeServerBtn := func(serverName byte, serverDisplayName string) *widget.Button {
-		btn := widget.NewButton(i18n.T("切换到%s", serverDisplayName), func() {
-			if v, _ := vm.GenshinPath.Get(); v == "" {
-				ShowInfoWithAutoClose("warning", i18n.T("请先选择游戏文件路径"), win)
+	changeServerBtn := func(serverName byte, serverDisplayName string) widget.Widget {
+		return primaryButton(i18n.T("切换到%s", serverDisplayName), func() {
+			if vm.GenshinPath == "" {
+				win.ShowInfoWithAutoClose("warning", i18n.T("请先选择游戏文件路径"))
 				return
 			}
-
 			vm.SwitchServer(serverName)
-
-			ShowInfoWithAutoClose(
+			win.ShowInfoWithAutoClose(
 				i18n.T("切换成功"),
 				i18n.T("已切换到%s服务器", serverDisplayName),
-				win,
 			)
 		})
-		btn.Importance = widget.HighImportance
-		return btn
 	}
 
 	officialBtn := changeServerBtn('g', i18n.T("官服"))
 	bilibiliBtn := changeServerBtn('b', i18n.T("B服"))
 
 	// 布局
-	fileSelectContainer := container.NewVBox(
+	fileSelectContainer := primitives.VBox(
 		Title(i18n.T("原神游戏设置")),
-		container.NewGridWithColumns(2, selectFileBtn, runGenshinBtn),
-		widget.NewLabelWithData(vm.GenshinPath),
-		widget.NewSeparator(),
-	)
+		grid(2, selectFileBtn, runGenshinBtn),
+		labelWeak(vm.GenshinPath),
+		separator(),
+	).Gap(8).CrossAlign(primitives.CrossAxisStretch)
 
-	serverContainer := container.NewVBox(
+	serverContainer := primitives.VBox(
 		Title(i18n.T("服务器切换")),
-		container.NewGridWithColumns(2, officialBtn, bilibiliBtn),
-		widget.NewSeparator(),
-	)
+		grid(2, officialBtn, bilibiliBtn),
+		separator(),
+	).Gap(8).CrossAlign(primitives.CrossAxisStretch)
 
-	return container.NewVBox(
+	return primitives.VBox(
 		fileSelectContainer,
 		serverContainer,
-	)
+	).Gap(10).Padding(12).CrossAlign(primitives.CrossAxisStretch)
 }

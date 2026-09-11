@@ -40,13 +40,17 @@ var (
 	// 全局配置
 	globalConfig *Config
 	appUniqueID  string = "wwtool"
-
-	// 配置文件存放路径
-	configFile string
 )
 
+// SetUniqueID 设置应用唯一ID，同时按该ID刷新配置目录
 func SetUniqueID(uid string) {
 	appUniqueID = uid
+	SetAppStorageRoot(defaultStorageRoot(uid))
+}
+
+// UniqueID 返回应用唯一ID
+func UniqueID() string {
+	return appUniqueID
 }
 
 // 加载默认配置
@@ -69,10 +73,7 @@ func LoadConfig() (*Config, error) {
 	if globalConfig != nil {
 		return globalConfig, nil
 	}
-	slog.Debug("config fyne.URI ", "name", configFileURI.Name(), "string", configFileURI.String(),
-		"path", configFileURI.Path(), "extension", configFileURI.Extension(),
-		"scheme", configFileURI.Scheme(),
-	)
+	slog.Debug("加载配置文件", "path", ConfigPath())
 	// 配置文件不存在，使用默认配置
 	if !ConfigFileIsExists() {
 		globalConfig = loadDefault()
@@ -95,7 +96,7 @@ func LoadConfig() (*Config, error) {
 // 保存全局配置
 func SaveConfig() error {
 	data, err := yaml.Marshal(globalConfig)
-	slog.Info("保存配置", "file", configFile, "config", globalConfig)
+	slog.Info("保存配置", "file", ConfigPath(), "config", globalConfig)
 	if err != nil {
 		return err
 	}

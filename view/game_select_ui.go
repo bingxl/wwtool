@@ -1,159 +1,123 @@
 package view
 
 import (
-	"errors"
-	"log/slog"
+	"fmt"
 	"strings"
-	"wwtool/viewmodel"
 
-	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/container"
-	"fyne.io/fyne/v2/data/binding"
-	"fyne.io/fyne/v2/dialog"
-	"fyne.io/fyne/v2/widget"
+	"github.com/gogpu/ui/core/collapsible"
+	"github.com/gogpu/ui/primitives"
+	"github.com/gogpu/ui/theme/material3"
+	"github.com/gogpu/ui/widget"
+
+	"wwtool/viewmodel"
 )
 
-// 游戏路径选择器 UI
-func GameSelectorUI(win fyne.Window, vm *viewmodel.AppViewModel) fyne.CanvasObject {
-	// 创建一个选择框，显示游戏路径列表
-	selectWidget := widget.NewSelect(
-		vm.GetGameNames(),
-		func(selected string) {
-			vm.SetSelectedID(selected)
-			slog.Info("选中路径", "path", selected, "id", vm.BindGameSelectedIndex)
-		},
-	)
-	initSelected, err := vm.BindGameSelectedIndex.Get()
-	if err == nil && initSelected >= 0 {
-		selectWidget.SetSelectedIndex(initSelected)
-	}
+// GameSelectorUI 游戏路径选择器 UI
+func GameSelectorUI(win *Window, vm *viewmodel.AppViewModel) widget.Widget {
+	names := vm.GetGameNames()
 
-	vm.BindGameNames.AddListener(binding.NewDataListener(func() {
-		games, err := vm.BindGameNames.Get()
-		if err == nil {
-			selectWidget.SetOptions(games)
+	selectWidget := newDropdown(names, vm.SelectedIndex(), func(index int, value string) {
+		vm.SetSelectedIndex(index)
+	})
+
+	viewBtn := normalButton(T("查看"), func() {
+		game, err := vm.GetCurrentSelectedGame()
+		if err != nil {
+			win.ShowInfoWithAutoClose(T("提示"), T("请先选择一个目录"))
+			return
 		}
-	}))
-
-	viewBtn := widget.NewButton(T("查看"), func() {
-		game, _ := vm.GetCurrentSelectedGame()
 		multiple := "✅"
 		if !game.HasMultipleServer {
 			multiple = "❌"
 		}
-
-		items := []*widget.FormItem{
-			widget.NewFormItem(T("目录"), widget.NewLabel(game.Path)),
-			widget.NewFormItem(T("多服"), widget.NewLabel(multiple)),
-		}
-
-		dialog.ShowForm(
-			"info",
-			T("确认"),
-			T("取消"),
-			items,
-			func(bool) {},
-			win,
-		)
+		win.ShowInfo("info", fmt.Sprintf("%s: %s\n%s: %s",
+			T("目录"), game.Path, T("多服"), multiple))
 	})
-	viewBtn.Importance = widget.MediumImportance
 
-	delBtn := widget.NewButton(T("删除"), func() {
-		selected := selectWidget.Selected
-		if selected == "" {
-			// dialog.ShowInformation(T("提示"), T("请先选择一个目录"), win)
-			ShowInfoWithAutoClose(T("提示"), T("请先选择一个目录"), win)
+	delBtn := dangerButton(T("删除"), func() {
+		index := vm.SelectedIndex()
+		if index < 0 || index >= len(names) {
+			win.ShowInfoWithAutoClose(T("提示"), T("请先选择一个目录"))
 			return
 		}
-		vm.RemoveGamePath(selectWidget.Selected)
-		selectWidget.SetOptions(vm.GetGameNames())
-		selectWidget.SetSelectedIndex(0) // 清除选中状态
-		selectWidget.Refresh()
+		vm.RemoveGamePath(names[index])
+		win.Invalidate()
 	})
-	delBtn.Importance = widget.DangerImportance
 
-	runBtn := widget.NewButton(T("启动"), func() {
-		err := vm.RunSelected()
-		if err != nil {
-			dialog.ShowError(err, win)
-		} else {
-			// dialog.ShowInformation(T("启动成功"), T("程序已启动"), win)
-			ShowInfoWithAutoClose(T("启动成功"), T("程序已启动"), win)
+	runBtn := primaryButton(T("启动"), func() {
+		if err := vm.RunSelected(); err != nil {
+			win.ShowInfoWithAutoClose(T("启动失败"), err.Error())
+			return
 		}
+		win.ShowInfoWithAutoClose(T("启动成功"), T("程序已启动"))
 	})
-	runBtn.Importance = widget.HighImportance
 
-	return container.NewVBox(
+	return primitives.VBox(
 		addGameUI(win, vm),
-		widget.NewSeparator(),
+		separator(),
 		Title("选择与操作游戏"),
-		container.NewGridWithColumns(
-			4,
-			selectWidget,
+		// 选择框独占剩余宽度，避免较长的游戏别名撑破布局并与按钮重叠
+		primitives.HBox(
+			primitives.Expanded(selectWidget),
 			delBtn,
 			viewBtn,
 			runBtn,
-		),
-	)
+		).Gap(8).CrossAlign(primitives.CrossAxisCenter),
+	).Gap(8).CrossAlign(primitives.CrossAxisStretch)
 }
 
-// 添加游戏路径
-//
-// onAdd - func(name string) 添加游戏成功时的回调, name 添加的别名
-func addGameUI(win fyne.Window, vm *viewmodel.AppViewModel) fyne.CanvasObject {
+// addGameUI 添加游戏路径
+func addGameUI(win *Window, vm *viewmodel.AppViewModel) widget.Widget {
+	st := &win.State().addGame
 
-	hasString := func(errInfo string) func(string) error {
-		errInfo = T(errInfo)
-		return func(s string) error {
-			if strings.Trim(s, " ") == "" {
-				return errors.New(errInfo)
-			}
-			return nil
-		}
+	nameEntry := newEntry(T("请输入别名"), st.name, func(s string) { st.name = s })
+	pathEntry := newEntry(T("点击右侧按钮选择游戏目录"), st.path, func(s string) { st.path = s })
 
-	}
-	nameEntry := widget.NewEntry()
-	nameEntry.Validator = hasString("请输入别名")
-	pathEntry := widget.NewEntry()
-	pathEntry.SetPlaceHolder(T("点击右侧按钮选择游戏目录"))
-	pathEntry.Validator = hasString("请选择游戏目录")
-
-	pathButton := widget.NewButton(T("选择游戏目录"), func() {
-		// 执行选择游戏路径功能
-		go func() {
-			folder, err := ShowFolderOpen(win)
-			if err == nil && folder != "" {
-				// binding 线程安全， 不需要fyne.Do
-				pathEntry.SetText(folder)
-			}
-		}()
-	})
-	hasMultiple := widget.NewCheck("", func(checked bool) {
-
+	pathButton := outlinedButton(T("选择游戏目录"), func() {
+		win.PickFolder(st.path, func(folder string) {
+			st.path = folder
+			win.Invalidate()
+		})
 	})
 
-	form := widget.NewForm(
-		widget.NewFormItem(T("别名"), nameEntry),
-		widget.NewFormItem(T("目录"), container.NewAdaptiveGrid(2, pathEntry, pathButton)),
-		widget.NewFormItem(T("多服"), hasMultiple),
-	)
-	form.SubmitText = T("添加游戏")
-	form.OnSubmit = func() {
-		if err := form.Validate(); err != nil {
-			slog.Info("form validate error", "err", err)
+	hasMultiple := newCheckbox("", st.multi, func(checked bool) { st.multi = checked })
+
+	submit := func() {
+		switch {
+		case strings.TrimSpace(st.name) == "":
+			st.err = T("请输入别名")
+		case strings.TrimSpace(st.path) == "":
+			st.err = T("请选择游戏目录")
+		default:
+			st.err = ""
+			vm.AddGamePath(st.name, st.path, st.multi)
+			st.name, st.path, st.multi = "", "", false
+			win.Invalidate()
 			return
 		}
-
-		vm.AddGamePath(nameEntry.Text, pathEntry.Text, hasMultiple.Checked)
-		// onAdd(name)
-		// 添加后重置表单状态
-		nameEntry.SetText("")
-		pathEntry.SetText("")
-		hasMultiple.SetChecked(false)
-
+		win.Invalidate()
 	}
 
-	return widget.NewAccordion(
-		widget.NewAccordionItem(T("添加游戏目录"), form),
+	rows := []widget.Widget{
+		formRow(T("别名"), nameEntry),
+		formRow(T("目录"), primitives.HBox(
+			primitives.Expanded(pathEntry),
+			pathButton,
+		).Gap(8).CrossAlign(primitives.CrossAxisCenter)),
+		formRow(T("多服"), hasMultiple),
+	}
+	if st.err != "" {
+		rows = append(rows, primitives.Text(st.err).FontSize(12).Color(M3.Colors.Error))
+	}
+	rows = append(rows, buttonRow(primaryButton(T("添加游戏"), submit)))
+
+	return collapsible.New(
+		collapsible.Title(T("添加游戏目录")),
+		collapsible.Content(primitives.VBox(rows...).Gap(10).Padding(8)),
+		collapsible.Expanded(win.State().addGameExpanded),
+		collapsible.OnToggle(func(expanded bool) {
+			win.State().addGameExpanded = expanded
+		}),
+		collapsible.PainterOpt(material3.CollapsiblePainter{Theme: M3}),
 	)
 }

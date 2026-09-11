@@ -3,8 +3,8 @@ package view
 import (
 	"strings"
 
-	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/widget"
+	"github.com/gogpu/ui/primitives"
+	"github.com/gogpu/ui/widget"
 )
 
 type helpDocT struct {
@@ -12,21 +12,22 @@ type helpDocT struct {
 	content []string
 }
 
-func HelpUI() fyne.CanvasObject {
-
+// HelpUI 帮助页面（折叠面板列表）
+func HelpUI() widget.Widget {
 	docs := getHelpDocs()
-	scrollsUI := make([]*widget.AccordionItem, len(docs))
-
-	for i := 0; i < len(docs); i++ {
+	items := make([]widget.Widget, 0, len(docs))
+	for i := range docs {
 		doc := docs[i]
-		content := widget.NewLabel(strings.Join(doc.content, "\n"))
-		content.Wrapping = fyne.TextWrapWord
-		accItem := widget.NewAccordionItem(doc.title, content)
-		scrollsUI[i] = accItem
+		items = append(items, collapsibleWidget(
+			doc.title,
+			false,
+			nil,
+			primitives.Text(strings.Join(doc.content, "\n")).
+				FontSize(13).
+				Color(M3.Colors.OnSurfaceVariant),
+		))
 	}
-	render := widget.NewAccordion(scrollsUI...)
-
-	return render
+	return primitives.VBox(items...).Gap(6).Padding(12).CrossAlign(primitives.CrossAxisStretch)
 }
 
 func getHelpDocs() []helpDocT {

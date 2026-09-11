@@ -13,8 +13,9 @@ wwtool 是一个用于 `鸣潮` 的小工具
 
 使用 rsrc 操作 `rsrc -manifest app.manifest -ico icon.icon -o resource.syso`
 
-使用fyne 打包时会自动打包根目录的Icon.png, 执行rsrc时不需要指定ico参数
-
 # 打包
-1. 安装了fyne 时使用 `fyne package`
-2. 使用go直接打包 `go build -ldflags="-s -w -H windowsgui" .`
+1. 使用go直接打包 `go build -ldflags="-s -w -H windowsgui" .`
+2. 或使用 task `task build`
+
+> UI 已从 Fyne 迁移到 [gogpu/ui](https://github.com/gogpu/ui)（纯 Go，无 cgo），
+> 因此不再需要 `fyne` 命令行工具；`fyne package` 的安卓打包任务也已移除。

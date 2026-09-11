@@ -10,7 +10,7 @@ version: '3'
 tasks:
 
   build:
-    desc: "构建应用程序 fyne 使用了cgo，此处禁用交差编译"
+    desc: "构建应用程序（gogpu/ui 为纯 Go 实现，无 cgo 依赖）"
     cmds:
       - task: "build:{{OS}}"
 
@@ -26,7 +26,17 @@ tasks:
     cmds:
       - go build -ldflags="-s -w" -o ./wwtool .
 
-  build:android:
-    desc: 打包安卓应用，需要安装ndk，并设置ANDROID_NDK_HOME 环境变量
-    cmd: fyne package -os android -app-id cn.bingxl.wwtool -icon Icon.ico
+  run:
+    desc: 直接运行（开发调试）
+    cmds:
+      - go run .
 
+  test:
+    desc: 运行测试
+    cmds:
+      - go test ./...
+
+  tidy:
+    desc: 整理依赖
+    cmds:
+      - go mod tidy

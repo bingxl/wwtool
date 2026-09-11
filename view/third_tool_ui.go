@@ -2,105 +2,90 @@ package view
 
 import (
 	"log/slog"
-	"wwtool/viewmodel"
 
-	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/container"
-	"fyne.io/fyne/v2/data/binding"
-	"fyne.io/fyne/v2/dialog"
-	"fyne.io/fyne/v2/widget"
+	"github.com/gogpu/ui/primitives"
+	"github.com/gogpu/ui/widget"
+
+	"wwtool/viewmodel"
 )
 
-// 游戏路径选择器 UI
-func ThirdToolSelectorUI(win fyne.Window) fyne.CanvasObject {
-	vm := viewmodel.NewThirdToolsViewModel()
+// ThirdToolSelectorUI 第三方工具管理界面
+func ThirdToolSelectorUI(win *Window) widget.Widget {
+	vm := win.State().ThirdTools()
 
-	// 创建一个选择框，显示游戏路径列表
-	selectWidget := widget.NewSelect(
-		vm.GetThirdToolsName(),
-		func(selected string) {
-			slog.Info("选中路径", "path", selected)
-		},
-	)
+	names := vm.GetThirdToolsName()
+	selectWidget := newDropdown(names, -1, func(index int, value string) {
+		slog.Info("选中第三方工具", "name", value, "index", index)
+	})
 
-	updateSelect := func() {
-		selectWidget.SetOptions(vm.GetThirdToolsName())
-		selectWidget.Refresh()
-	}
-
-	vm.BindThirdNames.AddListener(
-		binding.NewDataListener(updateSelect))
-
-	delBtn := widget.NewButton(T("删除"), func() {
-		selectedIndex := selectWidget.SelectedIndex()
-		if selectedIndex < 0 {
-			ShowInfoWithAutoClose(T("提示"), T("请先选择一个目录"), win)
+	delBtn := dangerButton(T("删除"), func() {
+		index := selectWidget.SelectedIndex()
+		if index < 0 || index >= len(names) {
+			win.ShowInfoWithAutoClose(T("提示"), T("请先选择一个目录"))
 			return
 		}
-		vm.RemoveThirdTools(selectedIndex)
+		vm.RemoveThirdTools(index)
+		win.Invalidate()
 	})
-	delBtn.Importance = widget.DangerImportance
 
-	runBtn := widget.NewButton(T("启动"), func() {
-		vm.RunExe(selectWidget.SelectedIndex())
-		ShowInfoWithAutoClose(T("已发送启动命令"), T("已发送启动命令"), win)
-
+	runBtn := primaryButton(T("启动"), func() {
+		index := selectWidget.SelectedIndex()
+		if index >= 0 {
+			vm.RunExe(index)
+		}
+		win.ShowInfoWithAutoClose(T("已发送启动命令"), T("已发送启动命令"))
 	})
-	runBtn.Importance = widget.HighImportance
 
-	return container.NewVBox(
-		addThirdToolUI(win, &vm),
-		widget.NewSeparator(),
-		Title("选择与操作游戏"),
-		container.NewGridWithColumns(
-			3,
-			selectWidget,
+	return primitives.VBox(
+		addThirdToolUI(win, vm),
+		separator(),
+		Title("选择与操作工具"),
+		// 选择框独占剩余宽度，避免较长的文件名撑破布局并与按钮重叠
+		primitives.HBox(
+			primitives.Expanded(selectWidget),
 			delBtn,
 			runBtn,
-		),
-	)
+		).Gap(8).CrossAlign(primitives.CrossAxisCenter),
+	).Gap(8).Padding(12).CrossAlign(primitives.CrossAxisStretch)
 }
 
-// 添加游戏路径
-//
-// onAdd - func(name string) 添加游戏成功时的回调, name 添加的别名
-func addThirdToolUI(win fyne.Window, vm *viewmodel.ThirdToolsViewModel) fyne.CanvasObject {
+// addThirdToolUI 添加第三方可执行文件
+func addThirdToolUI(win *Window, vm *viewmodel.ThirdToolsViewModel) widget.Widget {
+	st := &win.State().addTool
 
-	pathEntry := widget.NewEntry()
-	pathEntry.SetPlaceHolder(T("点击右侧按钮选择可执行文件"))
+	pathEntry := newEntry(T("点击右侧按钮选择可执行文件"), st.path, func(s string) { st.path = s })
 
-	pathButton := widget.NewButton(T("选择可执行文件"), func() {
-		// filter := storage.NewExtensionFileFilter([]string{".exe"})
-		dialog.ShowFileOpen(func(reader fyne.URIReadCloser, err error) {
-			if err == nil && reader != nil {
-				exe := reader.URI()
-				slog.Info("fyne URI info",
-					"path", exe.Path(),
-					"name", exe.Name(),
-					// "URI", exe,
-				)
-				pathEntry.SetText(exe.Path())
-
-			}
-		}, win)
-		// 执行选择游戏路径功能
+	pathButton := outlinedButton(T("选择可执行文件"), func() {
+		win.PickFile(st.path, []string{".exe"}, func(path string) {
+			st.path = path
+			win.Invalidate()
+		})
 	})
 
-	form := widget.NewForm(
-		widget.NewFormItem(T("路径"), container.NewAdaptiveGrid(2, pathEntry, pathButton)),
-	)
-	form.SubmitText = T("添加")
-	form.OnSubmit = func() {
-		if err := form.Validate(); err != nil {
-			slog.Info("form validate error", "err", err)
+	submit := func() {
+		if st.path == "" {
+			st.err = T("请选择可执行文件")
+			win.Invalidate()
 			return
 		}
-		vm.AddThirdTools(pathEntry.Text)
-		// 添加后重置表单状态
-		pathEntry.SetText("")
+		st.err = ""
+		vm.AddThirdTools(st.path)
+		st.path = ""
+		win.Invalidate()
 	}
 
-	return widget.NewAccordion(
-		widget.NewAccordionItem(T("添加可执行文件"), form),
-	)
+	rows := []widget.Widget{
+		formRow(T("路径"), primitives.HBox(
+			primitives.Expanded(pathEntry),
+			pathButton,
+		).Gap(8).CrossAlign(primitives.CrossAxisCenter)),
+	}
+	if st.err != "" {
+		rows = append(rows, primitives.Text(st.err).FontSize(12).Color(M3.Colors.Error))
+	}
+	rows = append(rows, buttonRow(primaryButton(T("添加"), submit)))
+
+	return collapsibleWidget(T("添加可执行文件"), win.State().addToolExpanded, func(expanded bool) {
+		win.State().addToolExpanded = expanded
+	}, primitives.VBox(rows...).Gap(10).Padding(8))
 }

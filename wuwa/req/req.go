@@ -5,9 +5,13 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 )
 
-var client http.Client
+// client 默认不带超时会让请求无限期挂住：
+// 调用方（例如界面线程）会一直阻塞，表现为程序卡死。
+// 这里设置整体超时，请求失败时尽快把控制权还给调用方。
+var client = http.Client{Timeout: 15 * time.Second}
 
 func Request(method, url string, header map[string]any, body io.Reader) (resp []byte, err error) {
 	req, err := http.NewRequest(method, url, body)

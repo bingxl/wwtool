@@ -7,24 +7,28 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
+
+	"github.com/gogpu/ui/widget"
 
 	"wuwa/card"
 	"wwtool/i18n"
 	"wwtool/lib"
 	"wwtool/model"
-
-	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/data/binding"
 )
 
 var T = i18n.T
 
+// AppViewModel 主界面 viewmodel
+//
+// 原实现使用 fyne 的 binding.Int / binding.StringList 做数据绑定，
+// 现在改为普通字段 + 读写锁。界面在数据变化后调用 view.Window.Invalidate()
+// 触发重建。
 type AppViewModel struct {
-	App fyne.App
+	mu sync.RWMutex
 
-	BindGameSelectedIndex binding.Int // 当前选中的gamePath index， -1 表示都没选中
-
-	BindGameNames binding.StringList // game别名 绑定
+	// selectedIndex 当前选中的 gamePath 索引，-1 表示都没选中
+	selectedIndex int
 
 	LinkServers map[string]string // 软链接配置 {server:targetPath}
 
@@ -41,20 +45,32 @@ func NewAppViewModel() (*AppViewModel, error) {
 	slog.Info("config content", "config", config)
 
 	vm := &AppViewModel{
-		App:                   fyne.CurrentApp(),
-		BindGameSelectedIndex: binding.NewInt(),
-
-		BindGameNames: binding.NewStringList(),
+		selectedIndex: config.LastSelectedPath,
 		config:        config,
-
-		LinkServers: config.LinkServers,
+		LinkServers:   config.LinkServers,
 	}
-	vm.BindGameSelectedIndex.Set(config.LastSelectedPath)
-	vm.BindGameNames.Set(vm.GetGameNames())
+	if vm.LinkServers == nil {
+		vm.LinkServers = map[string]string{}
+	}
 
-	RegisterEvent(Stopped, func() { vm.SaveConfig() })
+	RegisterEvent(Stopped, func() { _ = vm.SaveConfig() })
 
 	return vm, nil
+}
+
+// SelectedIndex 返回当前选中的 gamePath 索引
+func (vm *AppViewModel) SelectedIndex() int {
+	vm.mu.RLock()
+	defer vm.mu.RUnlock()
+	return vm.selectedIndex
+}
+
+// SetSelectedIndex 设置当前选中的 gamePath 索引
+func (vm *AppViewModel) SetSelectedIndex(index int) {
+	vm.mu.Lock()
+	vm.selectedIndex = index
+	vm.mu.Unlock()
+	_ = vm.SaveConfig()
 }
 
 // 添加游戏路径
@@ -65,38 +81,44 @@ func (vm *AppViewModel) AddGamePath(name, path string, hasMultipleServer bool) {
 		slog.Error("添加game 时 name与path都不能为空", "name", name, "path", path)
 		return
 	}
+	vm.mu.Lock()
 	game := model.GamePath{
 		Name:              name,
 		Path:              path,
 		HasMultipleServer: hasMultipleServer,
 	}
-	if index := vm.GetIndexByGameName(name); index != -1 {
+	if index := indexByGameName(vm.config.GamePaths, name); index != -1 {
 		vm.config.GamePaths[index] = game
-		vm.BindGameNames.SetValue(index, name)
 	} else {
 		vm.config.GamePaths = append(vm.config.GamePaths, game)
-		vm.BindGameNames.Append(name)
 	}
+	vm.mu.Unlock()
+
+	_ = vm.SaveConfig()
 }
 
 // 删除游戏路径
 //
 //	name - 游戏路径的自定义名称
-//
-// 如果索引超出范围，则不执行删除操作
 func (vm *AppViewModel) RemoveGamePath(name string) {
+	vm.mu.Lock()
 	vm.config.GamePaths = slices.DeleteFunc(
 		vm.config.GamePaths,
 		func(e model.GamePath) bool {
 			return e.Name == name
 		},
 	)
-	vm.BindGameNames.Remove(name)
+	// 删除后原来的选中索引可能越界，重置为未选中
+	vm.selectedIndex = -1
+	vm.mu.Unlock()
 
+	_ = vm.SaveConfig()
 }
 
 // 返回由 gamePath.Name 组成的slice
 func (vm *AppViewModel) GetGameNames() []string {
+	vm.mu.RLock()
+	defer vm.mu.RUnlock()
 	names := make([]string, len(vm.config.GamePaths))
 	for index, game := range vm.config.GamePaths {
 		names[index] = game.Name
@@ -104,21 +126,28 @@ func (vm *AppViewModel) GetGameNames() []string {
 	return names
 }
 
-// 通过gamePath.name 获取索引
-func (vm *AppViewModel) GetIndexByGameName(name string) int {
-	index := slices.IndexFunc(vm.config.GamePaths, func(game model.GamePath) bool {
+func indexByGameName(games []model.GamePath, name string) int {
+	return slices.IndexFunc(games, func(game model.GamePath) bool {
 		return game.Name == name
 	})
-	return index
 }
 
-// 设置当前选中的gamePath 索引
-func (vm *AppViewModel) SetSelectedID(name string) {
-	vm.BindGameSelectedIndex.Set(vm.GetIndexByGameName(name))
+// 通过gamePath.name 获取索引
+func (vm *AppViewModel) GetIndexByGameName(name string) int {
+	vm.mu.RLock()
+	defer vm.mu.RUnlock()
+	return indexByGameName(vm.config.GamePaths, name)
+}
+
+// 通过名称设置当前选中的gamePath 索引
+func (vm *AppViewModel) SetSelectedByName(name string) {
+	vm.SetSelectedIndex(vm.GetIndexByGameName(name))
 }
 
 func (vm *AppViewModel) GetCurrentSelectedGame() (game model.GamePath, err error) {
-	index, _ := vm.BindGameSelectedIndex.Get()
+	vm.mu.RLock()
+	defer vm.mu.RUnlock()
+	index := vm.selectedIndex
 	if index >= 0 && index < len(vm.config.GamePaths) {
 		game = vm.config.GamePaths[index]
 	} else {
@@ -128,6 +157,7 @@ func (vm *AppViewModel) GetCurrentSelectedGame() (game model.GamePath, err error
 }
 
 func (vm *AppViewModel) SetLinkServer(name string, path string) {
+	vm.mu.Lock()
 	if vm.LinkServers == nil {
 		vm.LinkServers = make(map[string]string)
 	}
@@ -135,22 +165,24 @@ func (vm *AppViewModel) SetLinkServer(name string, path string) {
 		delete(vm.LinkServers, name)
 	}
 	vm.LinkServers[name] = path
+	vm.mu.Unlock()
 }
 
 // 保存配置文件
 func (vm *AppViewModel) SaveConfig() error {
-	lastIndex, _ := vm.BindGameSelectedIndex.Get()
-	vm.config.LastSelectedPath = lastIndex
+	vm.mu.RLock()
+	vm.config.LastSelectedPath = vm.selectedIndex
 	vm.config.LinkServers = vm.LinkServers
-	slog.Info("保存配置文件")
+	vm.mu.RUnlock()
 
+	slog.Info("保存配置文件")
 	return model.SaveConfig()
 }
 
 // 启动选中的程序
 func (vm *AppViewModel) RunSelected() error {
 	if !vm.ValidSelectedID() {
-		return nil
+		return errors.New(T("请先选择一个目录"))
 	}
 	game, err := vm.GetCurrentSelectedGame()
 	if err != nil {
@@ -162,9 +194,11 @@ func (vm *AppViewModel) RunSelected() error {
 	return err
 }
 
-// 判断vm.SelectedID 是否有效
+// 判断选中的索引是否有效
 func (vm *AppViewModel) ValidSelectedID() bool {
-	index, _ := vm.BindGameSelectedIndex.Get()
+	vm.mu.RLock()
+	defer vm.mu.RUnlock()
+	index := vm.selectedIndex
 	if index < 0 || index >= len(vm.config.GamePaths) {
 		slog.Error("无效的选中ID", "id", index, "config.GamePaths", len(vm.config.GamePaths))
 		return false
@@ -201,10 +235,10 @@ func (vm *AppViewModel) CreateLinkToServer(server string) error {
 
 // 获取软件缓存目录
 //
-// Windows 下为%AppData%/Local/%UniqueID%
+// Windows 下为 %AppData%/Local/%UniqueID%
 func (vm *AppViewModel) GetCacheDirWithAppID() string {
 	dir, _ := os.UserCacheDir()
-	return filepath.Join(dir, vm.App.UniqueID())
+	return filepath.Join(dir, model.UniqueID())
 }
 
 // 获取游戏抽卡链接
@@ -223,6 +257,8 @@ func (vm *AppViewModel) GetGachaLink() string {
 }
 
 // 复制content 到剪切板
+//
+// gogpu/ui 通过 desktop.Run 注册了平台剪切板实现
 func (vm *AppViewModel) Clipboard(content string) {
-	fyne.CurrentApp().Clipboard().SetContent(content)
+	widget.ClipboardWrite(content)
 }
