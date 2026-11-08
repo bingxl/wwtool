@@ -158,11 +158,12 @@ scripts/          → 构建辅助（scripts/sign.ps1 自签名）
 ## Testing
 
 ```bash
-task test                 # go test ./... wwtool/ui-mygo/...
+task test                 # scripts/test.ps1：go test ./... wwtool/ui-mygo/...
 go test -v ./service/...  # 业务层测试
 go test ./sysutil/...     # 软链接/进程测试
 ```
 
 - `service` 与 `model` 的测试用 `model.FileStorage` 指向 `t.TempDir()`，不依赖真实用户配置
 - `wuwa/kujiequ` 的部分测试需要 `k_token` 等环境变量，缺省时会跳过相关断言
-- **坑**：`task build` 生成的 `ui-mygo/resource.syso` 带 `requireAdministrator` 清单，会让 `ui-mygo` 的测试二进制也要求提权（`The requested operation requires elevation`）。测 ui-mygo 前先在管理员终端跑，或临时把该文件移出 `ui-mygo/`（它是生成物，`task build` 会重建）
+- **坑**：`task build` 生成的 `ui-mygo/resource.syso` 带 `requireAdministrator` 清单，会让 `ui-mygo` 的测试二进制也要求提权（`The requested operation requires elevation`）。
+  `task test` 已通过 `scripts/test.ps1` 在测试期间临时移出该文件并复原；若直接 `go test wwtool/ui-mygo/...`，需自己在管理员终端跑或先移走它（它是生成物，`task build` 会重建）
