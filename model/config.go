@@ -1,8 +1,12 @@
+// Package model 定义应用配置的数据结构与持久化
+//
+// 配置本身是纯数据: Config 实例由调用方显式持有并传递, 不使用包级全局变量;
+// 读取与保存统一由 Store 负责
 package model
 
 import (
 	"embed"
-	"log/slog"
+	"fmt"
 
 	"gopkg.in/yaml.v3"
 )
@@ -10,20 +14,22 @@ import (
 // 默认配置文件
 //
 //go:embed default_config.yaml
-var defaultConfig embed.FS
+var defaultConfigFS embed.FS
 
+// KujiequToken 库街区凭据
 type KujiequToken struct {
 	Token   string `yaml:"token"`
 	Devcode string `yaml:"devcode"`
 }
 
+// GamePath 一个游戏安装目录
 type GamePath struct {
 	Name              string `yaml:"name"`                // 自定义的名称
 	Path              string `yaml:"path"`                // 游戏所在目录
 	HasMultipleServer bool   `yaml:"has-multiple-server"` // 游戏本体是否能用于大陆官服/b服
-
 }
 
+// Config 应用配置
 type Config struct {
 	GamePaths        []GamePath        `yaml:"game-paths"`         // 游戏路径列表, 存放游戏根目录路径，不是启动器路径
 	ExeName          string            `yaml:"exe-name"`           // 游戏可执行文件名
@@ -36,69 +42,15 @@ type Config struct {
 	GenshinPath string `yaml:"genshin-path"` // 原神游戏路径
 }
 
-var (
-	// 全局配置
-	globalConfig *Config
-	appUniqueID  string = "wwtool"
-
-	// 配置文件存放路径
-	configFile string
-)
-
-func SetUniqueID(uid string) {
-	appUniqueID = uid
-}
-
-// 加载默认配置
-func loadDefault() *Config {
-	slog.Info("load default config")
+// DefaultConfig 返回内置的默认配置, 每次调用返回独立实例
+func DefaultConfig() (*Config, error) {
+	data, err := defaultConfigFS.ReadFile("default_config.yaml")
+	if err != nil {
+		return nil, fmt.Errorf("读取内置默认配置失败: %w", err)
+	}
 	cfg := &Config{}
-	data, err := defaultConfig.ReadFile("default_config.yaml")
-	if err == nil {
-		yaml.Unmarshal(data, &cfg)
+	if err := yaml.Unmarshal(data, cfg); err != nil {
+		return nil, fmt.Errorf("解析内置默认配置失败: %w", err)
 	}
-	slog.Debug("in loadDefault function", "defaultConfig", cfg)
-	return cfg
-}
-
-// 获取Config
-//
-// 已加载过则直接返回， 否则读取配置文件返回， 如果配置文件不存在则返回默认配置
-
-func LoadConfig() (*Config, error) {
-	if globalConfig != nil {
-		return globalConfig, nil
-	}
-	slog.Debug("config fyne.URI ", "name", configFileURI.Name(), "string", configFileURI.String(),
-		"path", configFileURI.Path(), "extension", configFileURI.Extension(),
-		"scheme", configFileURI.Scheme(),
-	)
-	// 配置文件不存在，使用默认配置
-	if !ConfigFileIsExists() {
-		globalConfig = loadDefault()
-		return globalConfig, nil
-	}
-
-	// 读取配置文件
-	data, err := ReadConfigFile()
-	if err != nil {
-		return &Config{}, nil
-	}
-	err = yaml.Unmarshal(data, &globalConfig)
-	if err != nil {
-		slog.Error("解析配置文件失败, 使用默认配置", "err", err)
-		globalConfig = loadDefault()
-	}
-	return globalConfig, nil
-}
-
-// 保存全局配置
-func SaveConfig() error {
-	data, err := yaml.Marshal(globalConfig)
-	slog.Info("保存配置", "file", configFile, "config", globalConfig)
-	if err != nil {
-		return err
-	}
-
-	return WriteConfigToStorage(data)
+	return cfg, nil
 }

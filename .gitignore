@@ -1,6 +1,10 @@
-wwtool.*
-wwtool
-tmp
-config.yaml
-cmd/lib/path*
-perryts/
+# 构建产物：task build 全部输出到 build/（含自签名证书备份 build/signing/）
+/build/
+*.exe
+*.syso
+
+# 临时目录：ui.Render 导出的布局快照等
+/tmp/
+
+# 本机工具状态：项目记忆，不参与版本管理
+/.workbuddy/

@@ -1,4 +1,4 @@
-name: Build Windows Fyne app with UPX and Release
+name: Build Windows app with UPX and Release
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -16,39 +16,29 @@ jobs:
     - name: Setup Go
       uses: actions/setup-go@v5
       with:
-        go-version: 'stable'
+        # 与本地一致：版本要求来自 ui-mygo/go.mod（Go 1.27+），不要用 'stable' 漂移
+        go-version-file: ui-mygo/go.mod
+        cache-dependency-path: |
+          go.sum
+          go.work.sum
+          ui-mygo/go.sum
 
-    - name: Get Go paths
-      id: go-env
-      shell: bash
+    # 与 task versioninfo 等价：没有这一步，发布的 exe 会丢掉图标、版本信息和管理员清单
+    - name: Generate Windows resources (icon / version info / manifest)
+      run: go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -icon Icon.ico -manifest app.manifest -o ui-mygo/resource.syso versioninfo.json
+
+    - name: Build Windows executable
       run: |
-        echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_OUTPUT
-        echo "GOMODCACHE=$(go env GOMODCACHE)" >> $GITHUB_OUTPUT
-
-    - name: Cache Go modules and Fyne CLI
-      uses: actions/cache@v4
-      with:
-        path: |
-          ${{ steps.go-env.outputs.GOCACHE }}
-          ${{ steps.go-env.outputs.GOMODCACHE }}
-        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-        restore-keys: |
-          ${{ runner.os }}-go-
+        New-Item -ItemType Directory -Force -Path build | Out-Null
+        go build -ldflags="-s -w -H windowsgui" -o build/wwtool.exe ./ui-mygo/
 
     - name: Install UPX
       run: choco install upx -y
 
-    # - name: Install Fyne CLI
-    #   run: go install fyne.io/tools/cmd/fyne@latest
-
-    - name: Build Windows executable with Fyne
-      # run: fyne package -os windows -icon Icon.ico -name wwtool.exe
-      run: go build -ldflags="-s -w -H windowsgui" -o wwtool.exe .
-
     - name: Compress executable with UPX
-      run: upx --best --lzma wwtool.exe
+      run: upx --best --lzma build/wwtool.exe
 
     - name: Create GitHub Release and Upload Assets
       uses: softprops/action-gh-release@v2
       with:
-        files: wwtool.exe
+        files: build/wwtool.exe

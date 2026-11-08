@@ -2,191 +2,65 @@
     "language": "zh-Hans",
     "messages": [
         {
-            "id": "Cancel",
-            "message": "Cancel",
-            "translation": "Cancel",
+            "id": "官服",
+            "message": "官服",
+            "translation": "官服",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "Advanced",
-            "message": "Advanced",
-            "translation": "Advanced",
+            "id": "B服",
+            "message": "B服",
+            "translation": "B服",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "Confirm",
-            "message": "Confirm",
-            "translation": "Confirm",
+            "id": "鸣潮",
+            "message": "鸣潮",
+            "translation": "鸣潮",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "No",
-            "message": "No",
-            "translation": "No",
+            "id": "原神",
+            "message": "原神",
+            "translation": "原神",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "Yes",
-            "message": "Yes",
-            "translation": "Yes",
+            "id": "库街区",
+            "message": "库街区",
+            "translation": "库街区",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "OK",
-            "message": "OK",
-            "translation": "OK",
+            "id": "工具",
+            "message": "工具",
+            "translation": "工具",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "Enter filename",
-            "message": "Enter filename",
-            "translation": "Enter filename",
+            "id": "帮助",
+            "message": "帮助",
+            "translation": "帮助",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "Open",
-            "message": "Open",
-            "translation": "Open",
+            "id": "确定",
+            "message": "确定",
+            "translation": "确定",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "Save",
-            "message": "Save",
-            "translation": "Save",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "File",
-            "message": "File",
-            "translation": "File",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Folder",
-            "message": "Folder",
-            "translation": "Folder",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "New Folder",
-            "message": "New Folder",
-            "translation": "New Folder",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Create Folder",
-            "message": "Create Folder",
-            "translation": "Create Folder",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Show Hidden Files",
-            "message": "Show Hidden Files",
-            "translation": "Show Hidden Files",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Error",
-            "message": "Error",
-            "translation": "Error",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Quit",
-            "message": "Quit",
-            "translation": "Quit",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Undo",
-            "message": "Undo",
-            "translation": "Undo",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Redo",
-            "message": "Redo",
-            "translation": "Redo",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Cut",
-            "message": "Cut",
-            "translation": "Cut",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Copy",
-            "message": "Copy",
-            "translation": "Copy",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Paste",
-            "message": "Paste",
-            "translation": "Paste",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "Select all",
-            "message": "Select all",
-            "translation": "Select all",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "文件",
-            "message": "文件",
-            "translation": "文件",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "退出",
-            "message": "退出",
-            "translation": "退出",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "编辑",
-            "message": "编辑",
-            "translation": "编辑",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "首选项",
-            "message": "首选项",
-            "translation": "首选项",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "查看",
-            "message": "查看",
-            "translation": "查看",
+            "id": "游戏信息",
+            "message": "游戏信息",
+            "translation": "游戏信息",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -205,107 +79,141 @@
             "fuzzy": true
         },
         {
-            "id": "确认",
-            "message": "确认",
-            "translation": "确认",
+            "id": "关闭",
+            "message": "关闭",
+            "translation": "关闭",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "取消",
-            "message": "取消",
-            "translation": "取消",
+            "id": "选择目录",
+            "message": "选择目录",
+            "translation": "选择目录",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "删除",
-            "message": "删除",
-            "translation": "删除",
+            "id": "可执行文件",
+            "message": "可执行文件",
+            "translation": "可执行文件",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "提示",
-            "message": "提示",
-            "translation": "提示",
+            "id": "原神游戏设置",
+            "message": "原神游戏设置",
+            "translation": "原神游戏设置",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "请先选择一个目录",
-            "message": "请先选择一个目录",
-            "translation": "请先选择一个目录",
+            "id": "点击选择原神游戏本体文件",
+            "message": "点击选择原神游戏本体文件",
+            "translation": "点击选择原神游戏本体文件",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "启动",
-            "message": "启动",
-            "translation": "启动",
+            "id": "选择原神游戏本体文件",
+            "message": "选择原神游戏本体文件",
+            "translation": "选择原神游戏本体文件",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "启动成功",
-            "message": "启动成功",
-            "translation": "启动成功",
+            "id": "运行原神游戏",
+            "message": "运行原神游戏",
+            "translation": "运行原神游戏",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "程序已启动",
-            "message": "程序已启动",
-            "translation": "程序已启动",
+            "id": "服务器切换",
+            "message": "服务器切换",
+            "translation": "服务器切换",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "已添加",
-            "message": "已添加",
-            "translation": "已添加",
+            "id": "切换到{Label}",
+            "message": "切换到{Label}",
+            "translation": "切换到{Label}",
+            "translatorComment": "Copied from source.",
+            "placeholders": [
+                {
+                    "id": "Label",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "opt.Label"
+                }
+            ],
+            "fuzzy": true
+        },
+        {
+            "id": "切换服务器会修改游戏目录下的 config.ini",
+            "message": "切换服务器会修改游戏目录下的 config.ini",
+            "translation": "切换服务器会修改游戏目录下的 config.ini",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "选择与操作游戏",
-            "message": "选择与操作游戏",
-            "translation": "选择与操作游戏",
+            "id": "已发送运行指令",
+            "message": "已发送运行指令",
+            "translation": "已发送运行指令",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "点击右侧按钮选择游戏目录",
-            "message": "点击右侧按钮选择游戏目录",
-            "translation": "点击右侧按钮选择游戏目录",
+            "id": "运行失败",
+            "message": "运行失败",
+            "translation": "运行失败",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "选择游戏目录",
-            "message": "选择游戏目录",
-            "translation": "选择游戏目录",
+            "id": "请先选择原神游戏文件",
+            "message": "请先选择原神游戏文件",
+            "translation": "请先选择原神游戏文件",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "别名",
-            "message": "别名",
-            "translation": "别名",
+            "id": "运行原神游戏失败:",
+            "message": "运行原神游戏失败:",
+            "translation": "运行原神游戏失败:",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "添加游戏",
-            "message": "添加游戏",
-            "translation": "添加游戏",
+            "id": "切换成功",
+            "message": "切换成功",
+            "translation": "切换成功",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "添加游戏目录",
-            "message": "添加游戏目录",
-            "translation": "添加游戏目录",
+            "id": "已切换到{Label}服务器",
+            "message": "已切换到{Label}服务器",
+            "translation": "已切换到{Label}服务器",
+            "translatorComment": "Copied from source.",
+            "placeholders": [
+                {
+                    "id": "Label",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "label"
+                }
+            ],
+            "fuzzy": true
+        },
+        {
+            "id": "切换失败",
+            "message": "切换失败",
+            "translation": "切换失败",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -373,16 +281,86 @@
             "fuzzy": true
         },
         {
-            "id": "主页",
-            "message": "主页",
-            "translation": "主页",
+            "id": "选择与操作游戏",
+            "message": "选择与操作游戏",
+            "translation": "选择与操作游戏",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "帮助",
-            "message": "帮助",
-            "translation": "帮助",
+            "id": "添加游戏目录",
+            "message": "添加游戏目录",
+            "translation": "添加游戏目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "别名",
+            "message": "别名",
+            "translation": "别名",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "游戏别名, 如: 国服",
+            "message": "游戏别名, 如: 国服",
+            "translation": "游戏别名, 如: 国服",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "点击右侧按钮选择游戏目录",
+            "message": "点击右侧按钮选择游戏目录",
+            "translation": "点击右侧按钮选择游戏目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "选择游戏目录",
+            "message": "选择游戏目录",
+            "translation": "选择游戏目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "多服(支持官服/b服切换)",
+            "message": "多服(支持官服/b服切换)",
+            "translation": "多服(支持官服/b服切换)",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "添加游戏",
+            "message": "添加游戏",
+            "translation": "添加游戏",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "删除",
+            "message": "删除",
+            "translation": "删除",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "查看",
+            "message": "查看",
+            "translation": "查看",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "启动",
+            "message": "启动",
+            "translation": "启动",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "注: 游戏本体的目录, 不是启动器的目录",
+            "message": "注: 游戏本体的目录, 不是启动器的目录",
+            "translation": "注: 游戏本体的目录, 不是启动器的目录",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -394,28 +372,73 @@
             "fuzzy": true
         },
         {
-            "id": "切换到 {ServerName} 失败, {Error}",
-            "message": "切换到 {ServerName} 失败, {Error}",
-            "translation": "切换到 {ServerName} 失败, {Error}",
+            "id": "未配置服务器",
+            "message": "未配置服务器",
+            "translation": "未配置服务器",
             "translatorComment": "Copied from source.",
-            "placeholders": [
-                {
-                    "id": "ServerName",
-                    "string": "%[1]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 1,
-                    "expr": "serverName"
-                },
-                {
-                    "id": "Error",
-                    "string": "%[2]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 2,
-                    "expr": "err.Error()"
-                }
-            ],
+            "fuzzy": true
+        },
+        {
+            "id": "抽卡链接",
+            "message": "抽卡链接",
+            "translation": "抽卡链接",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "点击获取抽卡链接",
+            "message": "点击获取抽卡链接",
+            "translation": "点击获取抽卡链接",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "成功获取到抽卡链接后会自动复制到剪切板",
+            "message": "成功获取到抽卡链接后会自动复制到剪切板",
+            "translation": "成功获取到抽卡链接后会自动复制到剪切板",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "提示",
+            "message": "提示",
+            "translation": "提示",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请输入别名",
+            "message": "请输入别名",
+            "translation": "请输入别名",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请选择游戏目录",
+            "message": "请选择游戏目录",
+            "translation": "请选择游戏目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请先选择一个目录",
+            "message": "请先选择一个目录",
+            "translation": "请先选择一个目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "程序已启动",
+            "message": "程序已启动",
+            "translation": "程序已启动",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "启动失败",
+            "message": "启动失败",
+            "translation": "启动失败",
+            "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
@@ -426,34 +449,42 @@
             "fuzzy": true
         },
         {
-            "id": "切服结果",
-            "message": "切服结果",
-            "translation": "切服结果",
+            "id": "当前游戏不支持多个服",
+            "message": "当前游戏不支持多个服",
+            "translation": "当前游戏不支持多个服",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "切换到{TserverName}",
-            "message": "切换到{TserverName}",
-            "translation": "切换到{TserverName}",
+            "id": "未配置软链接目标目录",
+            "message": "未配置软链接目标目录",
+            "translation": "未配置软链接目标目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "切换到 {Server} 失败, {Error}",
+            "message": "切换到 {Server} 失败, {Error}",
+            "translation": "切换到 {Server} 失败, {Error}",
             "translatorComment": "Copied from source.",
             "placeholders": [
                 {
-                    "id": "TserverName",
+                    "id": "Server",
                     "string": "%[1]s",
                     "type": "string",
                     "underlyingType": "string",
                     "argNum": 1,
-                    "expr": "T(serverName)"
+                    "expr": "server"
+                },
+                {
+                    "id": "Error",
+                    "string": "%[2]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 2,
+                    "expr": "err.Error()"
                 }
             ],
-            "fuzzy": true
-        },
-        {
-            "id": "点击获取抽卡链接",
-            "message": "点击获取抽卡链接",
-            "translation": "点击获取抽卡链接",
-            "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
@@ -471,9 +502,240 @@
             "fuzzy": true
         },
         {
-            "id": "成功获取到抽卡链接后会自动复制到剪切板",
-            "message": "成功获取到抽卡链接后会自动复制到剪切板",
-            "translation": "成功获取到抽卡链接后会自动复制到剪切板",
+            "id": "选择token",
+            "message": "选择token",
+            "translation": "选择token",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "添加Token",
+            "message": "添加Token",
+            "translation": "添加Token",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "输入token",
+            "message": "输入token",
+            "translation": "输入token",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "devcode",
+            "message": "devcode",
+            "translation": "devcode",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "添加",
+            "message": "添加",
+            "translation": "添加",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "签到",
+            "message": "签到",
+            "translation": "签到",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "获取小组件",
+            "message": "获取小组件",
+            "translation": "获取小组件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "小组件",
+            "message": "小组件",
+            "translation": "小组件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "加载中...",
+            "message": "加载中...",
+            "translation": "加载中...",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "选择 token 后点击获取小组件",
+            "message": "选择 token 后点击获取小组件",
+            "translation": "选择 token 后点击获取小组件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请输入token",
+            "message": "请输入token",
+            "translation": "请输入token",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请先选择一个token",
+            "message": "请先选择一个token",
+            "translation": "请先选择一个token",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "签到失败",
+            "message": "签到失败",
+            "translation": "签到失败",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "未获取到签到结果",
+            "message": "未获取到签到结果",
+            "translation": "未获取到签到结果",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "签到结果",
+            "message": "签到结果",
+            "translation": "签到结果",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "未签到",
+            "message": "未签到",
+            "translation": "未签到",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "已签到",
+            "message": "已签到",
+            "translation": "已签到",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "第三方工具",
+            "message": "第三方工具",
+            "translation": "第三方工具",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "添加可执行文件",
+            "message": "添加可执行文件",
+            "translation": "添加可执行文件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "点击右侧按钮选择可执行文件",
+            "message": "点击右侧按钮选择可执行文件",
+            "translation": "点击右侧按钮选择可执行文件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "选择可执行文件",
+            "message": "选择可执行文件",
+            "translation": "选择可执行文件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请选择可执行文件",
+            "message": "请选择可执行文件",
+            "translation": "请选择可执行文件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请先选择一个工具",
+            "message": "请先选择一个工具",
+            "translation": "请先选择一个工具",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "删除失败",
+            "message": "删除失败",
+            "translation": "删除失败",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "已发送启动命令",
+            "message": "已发送启动命令",
+            "translation": "已发送启动命令",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "角色活动唤取",
+            "message": "角色活动唤取",
+            "translation": "角色活动唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "武器活动唤取",
+            "message": "武器活动唤取",
+            "translation": "武器活动唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "角色常驻唤取",
+            "message": "角色常驻唤取",
+            "translation": "角色常驻唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "武器常驻唤取",
+            "message": "武器常驻唤取",
+            "translation": "武器常驻唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "新手唤取",
+            "message": "新手唤取",
+            "translation": "新手唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "新手自选唤取",
+            "message": "新手自选唤取",
+            "translation": "新手自选唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "新手自选唤取（感恩定向唤取）",
+            "message": "新手自选唤取（感恩定向唤取）",
+            "translation": "新手自选唤取（感恩定向唤取）",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "角色新旅唤取",
+            "message": "角色新旅唤取",
+            "translation": "角色新旅唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "武器新旅唤取",
+            "message": "武器新旅唤取",
+            "translation": "武器新旅唤取",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         }

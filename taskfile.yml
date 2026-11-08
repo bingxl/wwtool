@@ -1,32 +1,68 @@
 version: '3'
 
-# includes:
-#   wuwa:
-#     taskfile: ./wuwa/taskfile.yml
-#     dir: ./wuwa/
-#     vars:
-#       PUBLISH_SERVER: "bingxl"
+# 库街区接口测试凭据（k_token 等）；文件缺失时 task 会静默跳过
+dotenv: ['./wuwa/.env']
 
+includes:
+  wuwa:
+    taskfile: ./wuwa/taskfile.yml
+
+# 约定：
+#   - 所有构建产物都落在 build/（*.exe 已在 .gitignore 中忽略）
+#   - 路径一律相对仓库根目录，便于在任意目录调用 task
 tasks:
 
+  versioninfo:
+    desc: "生成 ui-mygo/resource.syso（版本信息 + 图标 + manifest，SmartScreen/UAC 识别发布者信息的依据之一）"
+    cmds:
+      - cmd: go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -icon Icon.ico -manifest app.manifest -o ui-mygo/resource.syso versioninfo.json
+        # 离线且未缓存依赖时跳过，不阻塞构建
+        ignore_error: true
+
+  cert:
+    desc: "自签名：生成代码签名证书（CurrentUser\\My）并导出 build/signing/wwtool.pfx 备份"
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sign.ps1 -GenerateCert
+
+  sign:
+    desc: "对 build/wwtool.exe 做 Authenticode 自签名（自签名证书用 task cert 生成）"
+    cmds:
+      - cmd: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sign.ps1
+        # 证书尚未生成(task cert)时静默跳过
+        ignore_error: true
+
+  trust:
+    desc: "把自签名证书装入 当前用户-受信任的根/受信任的人（本机签名视为有效，可能弹系统确认框需点\"是\"）"
+    cmds:
+      - powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sign.ps1 -Trust
+
   build:
-    desc: "构建应用程序 fyne 使用了cgo，此处禁用交差编译"
+    desc: "构建 build/wwtool.exe（mygo 原生 UI，纯 Go 无 cgo，需要 Go 1.27+；构建后自动自签名）"
     cmds:
-      - task: "build:{{OS}}"
+      - task: versioninfo
+      # 首次构建时 build/ 可能不存在（-Force 使已存在时也静默通过）
+      - cmd: powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path build | Out-Null"
+      - go build -ldflags="-s -w -H windowsgui" -o ./build/wwtool.exe ./ui-mygo/
+      # 证书尚未生成(task cert)时静默跳过签名
+      - cmd: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sign.ps1
+        ignore_error: true
 
-  build:windows:
-    internal: true
-    platforms: [windows]
+  run:
+    desc: "直接运行 mygo 原生 UI 版本"
     cmds:
-      - go build -ldflags="-s -w -H windowsgui" -o ./wwtool.exe .
+      - go run ./ui-mygo/
 
-  build:linux:
-    internal: true
-    platforms: [linux]
+  test:
+    desc: "运行根模块与 ui-mygo 的测试（kujiequ 测试需要 k_token 等环境变量）"
     cmds:
-      - go build -ldflags="-s -w" -o ./wwtool .
+      - go test ./... wwtool/ui-mygo/...
 
-  build:android:
-    desc: 打包安卓应用，需要安装ndk，并设置ANDROID_NDK_HOME 环境变量
-    cmd: fyne package -os android -app-id cn.bingxl.wwtool -icon Icon.ico
+  vet:
+    desc: "静态检查（gofmt 除外）"
+    cmds:
+      - go vet ./... wwtool/ui-mygo/...
 
+  fmt:
+    desc: "格式化 Go 代码"
+    cmds:
+      - gofmt -w -l ./cmd ./genshin ./i18n ./model ./service ./sysutil ./wuwa ./ui-mygo

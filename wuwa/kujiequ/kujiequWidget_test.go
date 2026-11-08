@@ -5,17 +5,18 @@ import (
 	"os"
 	"strconv"
 	"testing"
-	"wuwa/kujiequ"
+	"wwtool/wuwa/kujiequ"
 )
 
 // 需要设置环境变量 k_token k_devcode, k_roleID, k_userID 分别是库街区的 token 与devcode 角色的roleID与userID
 // powershell 中 $env:k_token="xxxx";$env:k_devcode="xxxx"; ....
-func getKujiequ(t *testing.T) (k kujiequ.KujieQu) {
+// 未设置时跳过(这些是依赖线上凭据的集成测试)
+func getKujiequ(t *testing.T) (k kujiequ.Kujiequ) {
+	t.Helper()
 	envToken := os.Getenv("k_token")
 	envDevcode := os.Getenv("k_devcode")
 	if envToken == "" || envDevcode == "" {
-		t.Error("请设置环境变量 k_token 与 k_devcode")
-		return
+		t.Skip("请设置环境变量 k_token 与 k_devcode")
 	}
 
 	token := kujiequ.Token{
@@ -30,34 +31,34 @@ func getKujiequ(t *testing.T) (k kujiequ.KujieQu) {
 		"model":       "Redmi K30",
 		"user-agent":  "okhttp/3.11.0",
 	}
-	k = kujiequ.NewKujieQu(token, headers)
+	k = kujiequ.NewKujiequ(token, headers)
 	return k
 }
-func getRole() kujiequ.RoleInfo {
+func getRole(t *testing.T) kujiequ.RoleInfo {
+	t.Helper()
 	gameIdEnv := os.Getenv("k_gameID")
 	id, err := strconv.Atoi(gameIdEnv)
 	if err != nil {
-		slog.Error("error to get gameID from env " + err.Error())
-		os.Exit(1)
+		t.Skip("请设置环境变量 k_gameID")
 	}
 
 	return kujiequ.RoleInfo{
-		GameId: id, RoleId: os.Getenv("K_roleID"),
-		RoleName: "bing", UserId: os.Getenv("k_userID"),
-		ServerId:   os.Getenv("k_serverID"),
+		GameID: id, RoleID: os.Getenv("K_roleID"),
+		RoleName: "bing", UserID: os.Getenv("k_userID"),
+		ServerID:   os.Getenv("k_serverID"),
 		ServerName: "鸣潮",
 	}
 }
 
-// 显示log信息 go test -v  -run ^TestKujieQu_GetWidget$ wuwa/kujiequ
-func TestKujieQu_GetWidget(t *testing.T) {
+// 显示log信息 go test -v  -run ^TestKujiequ_GetWidget$ wuwa/kujiequ
+func TestKujiequ_GetWidget(t *testing.T) {
 	// k := getKujiequ()
 	// roles := k.FilterRoles(3)
 	// if len(roles) <= 0 {
 	// 	t.Error("kujiequ FindAllRoles error")
 	// 	return
 	// }
-	role := getRole()
+	role := getRole(t)
 	t.Log("getRole return ", role)
 
 	tests := []struct {
@@ -84,7 +85,7 @@ func TestKujieQu_GetWidget(t *testing.T) {
 			if tt.wantErr {
 				t.Fatal("GetWuwaCard() succeeded unexpectedly")
 			}
-			if got.UserId == 0 {
+			if got.UserID == 0 {
 				t.Error("got userId is 0")
 			}
 			slog.Info("GetWuwaCard Return value", "value", got)
@@ -96,8 +97,8 @@ func TestKujieQu_GetWidget(t *testing.T) {
 	}
 }
 
-// 显示log信息 go test -v  -run ^TestKujieQu_GetAllWidgets$ wuwa/kujiequ
-func TestKujieQu_GetAllWidgets(t *testing.T) {
+// 显示log信息 go test -v  -run ^TestKujiequ_GetAllWidgets$ wuwa/kujiequ
+func TestKujiequ_GetAllWidgets(t *testing.T) {
 	k := getKujiequ(t)
 
 	tests := []struct {

@@ -2,139 +2,49 @@
     "language": "en",
     "messages": [
         {
-            "id": "Cancel",
-            "message": "Cancel",
-            "translation": "Cancel"
+            "id": "官服",
+            "message": "官服",
+            "translation": "Official server"
         },
         {
-            "id": "Advanced",
-            "message": "Advanced",
-            "translation": "Advanced"
+            "id": "B服",
+            "message": "B服",
+            "translation": "Bilibili server"
         },
         {
-            "id": "Confirm",
-            "message": "Confirm",
-            "translation": "Confirm"
+            "id": "鸣潮",
+            "message": "鸣潮",
+            "translation": ""
         },
         {
-            "id": "No",
-            "message": "No",
-            "translation": "No"
+            "id": "原神",
+            "message": "原神",
+            "translation": ""
         },
         {
-            "id": "Yes",
-            "message": "Yes",
-            "translation": "Yes"
+            "id": "库街区",
+            "message": "库街区",
+            "translation": ""
         },
         {
-            "id": "OK",
-            "message": "OK",
-            "translation": "OK"
+            "id": "工具",
+            "message": "工具",
+            "translation": ""
         },
         {
-            "id": "Enter filename",
-            "message": "Enter filename",
-            "translation": "Enter filename"
+            "id": "帮助",
+            "message": "帮助",
+            "translation": "help"
         },
         {
-            "id": "Open",
-            "message": "Open",
-            "translation": "Open"
+            "id": "确定",
+            "message": "确定",
+            "translation": ""
         },
         {
-            "id": "Save",
-            "message": "Save",
-            "translation": "Save"
-        },
-        {
-            "id": "File",
-            "message": "File",
-            "translation": "File"
-        },
-        {
-            "id": "Folder",
-            "message": "Folder",
-            "translation": "Folder"
-        },
-        {
-            "id": "New Folder",
-            "message": "New Folder",
-            "translation": "New Folder"
-        },
-        {
-            "id": "Create Folder",
-            "message": "Create Folder",
-            "translation": "Create Folder"
-        },
-        {
-            "id": "Show Hidden Files",
-            "message": "Show Hidden Files",
-            "translation": "Show Hidden Files"
-        },
-        {
-            "id": "Error",
-            "message": "Error",
-            "translation": "Error"
-        },
-        {
-            "id": "Quit",
-            "message": "Quit",
-            "translation": "Quit"
-        },
-        {
-            "id": "Undo",
-            "message": "Undo",
-            "translation": "Undo"
-        },
-        {
-            "id": "Redo",
-            "message": "Redo",
-            "translation": "Redo"
-        },
-        {
-            "id": "Cut",
-            "message": "Cut",
-            "translation": "Cut"
-        },
-        {
-            "id": "Copy",
-            "message": "Copy",
-            "translation": "Copy"
-        },
-        {
-            "id": "Paste",
-            "message": "Paste",
-            "translation": "Paste"
-        },
-        {
-            "id": "Select all",
-            "message": "Select all",
-            "translation": "Select all"
-        },
-        {
-            "id": "文件",
-            "message": "文件",
-            "translation": "File"
-        },
-        {
-            "id": "退出",
-            "message": "退出",
-            "translation": "Exit"
-        },
-        {
-            "id": "编辑",
-            "message": "编辑",
-            "translation": "Edit"
-        },
-        {
-            "id": "首选项",
-            "message": "首选项",
-            "translation": "Preferences"
-        },
-        {
-            "id": "查看",
-            "message": "查看",
-            "translation": "view"
+            "id": "游戏信息",
+            "message": "游戏信息",
+            "translation": ""
         },
         {
             "id": "目录",
@@ -147,79 +57,109 @@
             "translation": "Multi-server"
         },
         {
-            "id": "确认",
-            "message": "确认",
-            "translation": "confirm"
+            "id": "关闭",
+            "message": "关闭",
+            "translation": ""
         },
         {
-            "id": "取消",
-            "message": "取消",
-            "translation": "cancel"
+            "id": "选择目录",
+            "message": "选择目录",
+            "translation": ""
         },
         {
-            "id": "删除",
-            "message": "删除",
-            "translation": "remove"
+            "id": "可执行文件",
+            "message": "可执行文件",
+            "translation": ""
         },
         {
-            "id": "提示",
-            "message": "提示",
-            "translation": "info"
+            "id": "原神游戏设置",
+            "message": "原神游戏设置",
+            "translation": ""
         },
         {
-            "id": "请先选择一个目录",
-            "message": "请先选择一个目录",
-            "translation": "Please select a path first"
+            "id": "点击选择原神游戏本体文件",
+            "message": "点击选择原神游戏本体文件",
+            "translation": "Select the Genshin game executable"
         },
         {
-            "id": "启动",
-            "message": "启动",
-            "translation": "run"
+            "id": "选择原神游戏本体文件",
+            "message": "选择原神游戏本体文件",
+            "translation": "Select the Genshin game executable"
         },
         {
-            "id": "启动成功",
-            "message": "启动成功",
-            "translation": "run success"
+            "id": "运行原神游戏",
+            "message": "运行原神游戏",
+            "translation": "Launch Genshin"
         },
         {
-            "id": "程序已启动",
-            "message": "程序已启动",
-            "translation": "Program started"
+            "id": "服务器切换",
+            "message": "服务器切换",
+            "translation": "Server switch"
         },
         {
-            "id": "已添加",
-            "message": "已添加",
-            "translation": "has added"
+            "id": "切换到{Label}",
+            "message": "切换到{Label}",
+            "translation": "",
+            "placeholders": [
+                {
+                    "id": "Label",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "opt.Label"
+                }
+            ]
         },
         {
-            "id": "选择与操作游戏",
-            "message": "选择与操作游戏",
-            "translation": "Select and operate game"
+            "id": "切换服务器会修改游戏目录下的 config.ini",
+            "message": "切换服务器会修改游戏目录下的 config.ini",
+            "translation": ""
         },
         {
-            "id": "点击右侧按钮选择游戏目录",
-            "message": "点击右侧按钮选择游戏目录",
-            "translation": "Click the right button to select game path"
+            "id": "已发送运行指令",
+            "message": "已发送运行指令",
+            "translation": ""
         },
         {
-            "id": "选择游戏目录",
-            "message": "选择游戏目录",
-            "translation": "select game path"
+            "id": "运行失败",
+            "message": "运行失败",
+            "translation": "Failed to run"
         },
         {
-            "id": "别名",
-            "message": "别名",
-            "translation": "alias"
+            "id": "请先选择原神游戏文件",
+            "message": "请先选择原神游戏文件",
+            "translation": "Select the Genshin game file first"
         },
         {
-            "id": "添加游戏",
-            "message": "添加游戏",
-            "translation": "add game"
+            "id": "运行原神游戏失败:",
+            "message": "运行原神游戏失败:",
+            "translation": ""
         },
         {
-            "id": "添加游戏目录",
-            "message": "添加游戏目录",
-            "translation": "add game path"
+            "id": "切换成功",
+            "message": "切换成功",
+            "translation": ""
+        },
+        {
+            "id": "已切换到{Label}服务器",
+            "message": "已切换到{Label}服务器",
+            "translation": "",
+            "placeholders": [
+                {
+                    "id": "Label",
+                    "string": "%[1]s",
+                    "type": "string",
+                    "underlyingType": "string",
+                    "argNum": 1,
+                    "expr": "label"
+                }
+            ]
+        },
+        {
+            "id": "切换失败",
+            "message": "切换失败",
+            "translation": "Failed to switch"
         },
         {
             "id": "启动游戏",
@@ -267,14 +207,64 @@
             "translation": "open gacha history in game, and then click 'get gacha link', will set clipboard automated when success"
         },
         {
-            "id": "主页",
-            "message": "主页",
-            "translation": "Home"
+            "id": "选择与操作游戏",
+            "message": "选择与操作游戏",
+            "translation": "Select and operate game"
         },
         {
-            "id": "帮助",
-            "message": "帮助",
-            "translation": "help"
+            "id": "添加游戏目录",
+            "message": "添加游戏目录",
+            "translation": "add game path"
+        },
+        {
+            "id": "别名",
+            "message": "别名",
+            "translation": "alias"
+        },
+        {
+            "id": "游戏别名, 如: 国服",
+            "message": "游戏别名, 如: 国服",
+            "translation": ""
+        },
+        {
+            "id": "点击右侧按钮选择游戏目录",
+            "message": "点击右侧按钮选择游戏目录",
+            "translation": "Click the right button to select game path"
+        },
+        {
+            "id": "选择游戏目录",
+            "message": "选择游戏目录",
+            "translation": "select game path"
+        },
+        {
+            "id": "多服(支持官服/b服切换)",
+            "message": "多服(支持官服/b服切换)",
+            "translation": ""
+        },
+        {
+            "id": "添加游戏",
+            "message": "添加游戏",
+            "translation": "add game"
+        },
+        {
+            "id": "删除",
+            "message": "删除",
+            "translation": "remove"
+        },
+        {
+            "id": "查看",
+            "message": "查看",
+            "translation": "view"
+        },
+        {
+            "id": "启动",
+            "message": "启动",
+            "translation": "run"
+        },
+        {
+            "id": "注: 游戏本体的目录, 不是启动器的目录",
+            "message": "注: 游戏本体的目录, 不是启动器的目录",
+            "translation": ""
         },
         {
             "id": "官服/b服切换",
@@ -282,17 +272,82 @@
             "translation": "official/bilibili server change"
         },
         {
-            "id": "切换到 {ServerName} 失败, {Error}",
-            "message": "切换到 {ServerName} 失败, {Error}",
-            "translation": "failed change to {ServerName}, {Error}",
+            "id": "未配置服务器",
+            "message": "未配置服务器",
+            "translation": ""
+        },
+        {
+            "id": "抽卡链接",
+            "message": "抽卡链接",
+            "translation": ""
+        },
+        {
+            "id": "点击获取抽卡链接",
+            "message": "点击获取抽卡链接",
+            "translation": "Click to get gacha link"
+        },
+        {
+            "id": "成功获取到抽卡链接后会自动复制到剪切板",
+            "message": "成功获取到抽卡链接后会自动复制到剪切板",
+            "translation": "After successfully obtaining the gacha link, it will be automatically copied to the clipboard"
+        },
+        {
+            "id": "提示",
+            "message": "提示",
+            "translation": "info"
+        },
+        {
+            "id": "请输入别名",
+            "message": "请输入别名",
+            "translation": ""
+        },
+        {
+            "id": "请选择游戏目录",
+            "message": "请选择游戏目录",
+            "translation": ""
+        },
+        {
+            "id": "请先选择一个目录",
+            "message": "请先选择一个目录",
+            "translation": "Please select a path first"
+        },
+        {
+            "id": "程序已启动",
+            "message": "程序已启动",
+            "translation": "Program started"
+        },
+        {
+            "id": "启动失败",
+            "message": "启动失败",
+            "translation": "Failed to launch"
+        },
+        {
+            "id": "成功切换到",
+            "message": "成功切换到",
+            "translation": "success changed to"
+        },
+        {
+            "id": "当前游戏不支持多个服",
+            "message": "当前游戏不支持多个服",
+            "translation": "This game does not support multiple servers"
+        },
+        {
+            "id": "未配置软链接目标目录",
+            "message": "未配置软链接目标目录",
+            "translation": "Symlink target directory is not configured"
+        },
+        {
+            "id": "切换到 {Server} 失败, {Error}",
+            "message": "切换到 {Server} 失败, {Error}",
+            "translation": "",
             "placeholders": [
                 {
-                    "id": "ServerName",
+                    "id": "Server",
                     "string": "%[1]s",
                     "type": "string",
                     "underlyingType": "string",
                     "argNum": 1,
-                    "expr": "serverName"
+                    "expr": "server"
                 },
                 {
                     "id": "Error",
@@ -305,36 +360,6 @@
             ]
         },
         {
-            "id": "成功切换到",
-            "message": "成功切换到",
-            "translation": "success changed to"
-        },
-        {
-            "id": "切服结果",
-            "message": "切服结果",
-            "translation": "change result"
-        },
-        {
-            "id": "切换到{TserverName}",
-            "message": "切换到{TserverName}",
-            "translation": "change to {TserverName}",
-            "placeholders": [
-                {
-                    "id": "TserverName",
-                    "string": "%[1]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 1,
-                    "expr": "T(serverName)"
-                }
-            ]
-        },
-        {
-            "id": "点击获取抽卡链接",
-            "message": "点击获取抽卡链接",
-            "translation": "Click to get gacha link"
-        },
-        {
             "id": "未获取到链接，请先在游戏里打开抽卡记录",
             "message": "未获取到链接，请先在游戏里打开抽卡记录",
             "translation": "Link not obtained, please open gacha history in the game first"
@@ -345,9 +370,174 @@
             "translation": "Link copied to clipboard"
         },
         {
-            "id": "成功获取到抽卡链接后会自动复制到剪切板",
-            "message": "成功获取到抽卡链接后会自动复制到剪切板",
-            "translation": "After successfully obtaining the gacha link, it will be automatically copied to the clipboard"
+            "id": "选择token",
+            "message": "选择token",
+            "translation": ""
+        },
+        {
+            "id": "添加Token",
+            "message": "添加Token",
+            "translation": ""
+        },
+        {
+            "id": "输入token",
+            "message": "输入token",
+            "translation": ""
+        },
+        {
+            "id": "devcode",
+            "message": "devcode",
+            "translation": ""
+        },
+        {
+            "id": "添加",
+            "message": "添加",
+            "translation": ""
+        },
+        {
+            "id": "签到",
+            "message": "签到",
+            "translation": ""
+        },
+        {
+            "id": "获取小组件",
+            "message": "获取小组件",
+            "translation": ""
+        },
+        {
+            "id": "小组件",
+            "message": "小组件",
+            "translation": ""
+        },
+        {
+            "id": "加载中...",
+            "message": "加载中...",
+            "translation": ""
+        },
+        {
+            "id": "选择 token 后点击获取小组件",
+            "message": "选择 token 后点击获取小组件",
+            "translation": ""
+        },
+        {
+            "id": "请输入token",
+            "message": "请输入token",
+            "translation": ""
+        },
+        {
+            "id": "请先选择一个token",
+            "message": "请先选择一个token",
+            "translation": ""
+        },
+        {
+            "id": "签到失败",
+            "message": "签到失败",
+            "translation": "Sign-in failed"
+        },
+        {
+            "id": "未获取到签到结果",
+            "message": "未获取到签到结果",
+            "translation": ""
+        },
+        {
+            "id": "签到结果",
+            "message": "签到结果",
+            "translation": ""
+        },
+        {
+            "id": "未签到",
+            "message": "未签到",
+            "translation": ""
+        },
+        {
+            "id": "已签到",
+            "message": "已签到",
+            "translation": ""
+        },
+        {
+            "id": "第三方工具",
+            "message": "第三方工具",
+            "translation": ""
+        },
+        {
+            "id": "添加可执行文件",
+            "message": "添加可执行文件",
+            "translation": ""
+        },
+        {
+            "id": "点击右侧按钮选择可执行文件",
+            "message": "点击右侧按钮选择可执行文件",
+            "translation": ""
+        },
+        {
+            "id": "选择可执行文件",
+            "message": "选择可执行文件",
+            "translation": ""
+        },
+        {
+            "id": "请选择可执行文件",
+            "message": "请选择可执行文件",
+            "translation": ""
+        },
+        {
+            "id": "请先选择一个工具",
+            "message": "请先选择一个工具",
+            "translation": ""
+        },
+        {
+            "id": "删除失败",
+            "message": "删除失败",
+            "translation": "Failed to delete"
+        },
+        {
+            "id": "已发送启动命令",
+            "message": "已发送启动命令",
+            "translation": ""
+        },
+        {
+            "id": "角色活动唤取",
+            "message": "角色活动唤取",
+            "translation": "Featured Resonator Convene"
+        },
+        {
+            "id": "武器活动唤取",
+            "message": "武器活动唤取",
+            "translation": "Featured Weapon Convene"
+        },
+        {
+            "id": "角色常驻唤取",
+            "message": "角色常驻唤取",
+            "translation": "Standard Resonator Convene"
+        },
+        {
+            "id": "武器常驻唤取",
+            "message": "武器常驻唤取",
+            "translation": "Standard Weapon Convene"
+        },
+        {
+            "id": "新手唤取",
+            "message": "新手唤取",
+            "translation": "Beginner Convene"
+        },
+        {
+            "id": "新手自选唤取",
+            "message": "新手自选唤取",
+            "translation": "Beginner's Choice Convene"
+        },
+        {
+            "id": "新手自选唤取（感恩定向唤取）",
+            "message": "新手自选唤取（感恩定向唤取）",
+            "translation": "Beginner's Choice Convene（Giveback Custom Convene）"
+        },
+        {
+            "id": "角色新旅唤取",
+            "message": "角色新旅唤取",
+            "translation": ""
+        },
+        {
+            "id": "武器新旅唤取",
+            "message": "武器新旅唤取",
+            "translation": ""
         }
     ]
 }

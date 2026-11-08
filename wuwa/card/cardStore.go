@@ -2,24 +2,23 @@ package card
 
 import (
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 )
 
-// 读取保存抽卡记录
+// CardStore 抽卡记录存储接口
 type CardStore interface {
-	Save(CardSaveType) error
-	Load() (CardSaveType, error)
+	Save(CardRecord) error
+	Load() (CardRecord, error)
 }
 
-// 保存抽卡记录到系统文件中
+// CardStoreToFile 基于文件的抽卡记录存储
 type CardStoreToFile struct {
 	FilePath string
 }
 
-// 保存数据到文件,不存在时创建
-func (c *CardStoreToFile) Save(data CardSaveType) error {
+// Save 保存记录到文件, 文件不存在时创建
+func (c *CardStoreToFile) Save(data CardRecord) error {
 	if c.FilePath == "" {
 		return errors.New("file path is empty")
 	}
@@ -29,32 +28,21 @@ func (c *CardStoreToFile) Save(data CardSaveType) error {
 	if err := os.MkdirAll(filepath.Dir(c.FilePath), os.ModePerm); err != nil {
 		return err
 	}
-	file, err := os.OpenFile(c.FilePath, os.O_RDWR|os.O_CREATE, os.ModePerm)
-	if err != nil {
-		return err
-	}
-	defer file.Close()
-
-	_, err = file.WriteString(data.String())
-	if err != nil {
-		return err
-	}
-	return nil
+	return os.WriteFile(c.FilePath, []byte(data.String()), os.ModePerm)
 }
-func (c *CardStoreToFile) Load() (CardSaveType, error) {
+
+// Load 从文件加载记录
+func (c *CardStoreToFile) Load() (CardRecord, error) {
 	if c.FilePath == "" {
-		return CardSaveType{}, errors.New("file path is empty")
+		return CardRecord{}, errors.New("file path is empty")
 	}
-	file, err := os.Open(c.FilePath)
+	data, err := os.ReadFile(c.FilePath)
 	if err != nil {
-		return CardSaveType{}, err
+		return CardRecord{}, err
 	}
-	defer file.Close()
-	data, err := io.ReadAll(file)
-	if err != nil {
-		return CardSaveType{}, err
+	var record CardRecord
+	if err := record.Parse(string(data)); err != nil {
+		return CardRecord{}, err
 	}
-	card := CardSaveType{}
-	err = card.Parse(string(data))
-	return card, err
+	return record, nil
 }

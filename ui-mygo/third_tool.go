@@ -1,0 +1,94 @@
+package main
+
+import (
+	"strings"
+
+	"github.com/egoist/mygo/ui"
+
+	"wwtool/service"
+)
+
+// toolsState 第三方工具 tab 的界面状态
+type toolsState struct {
+	addPath  string // 添加工具: 路径
+	addOpen  bool   // 添加面板是否展开
+	selected string // 当前选中的工具名称(basename)
+}
+
+// thirdToolView 第三方工具管理
+func (a *App) thirdToolView(c *ui.Context) {
+	tools := a.svc.Tools
+
+	ui.Column(c).Gap(16).Children(func() {
+		card(c, func() {
+			cardTitle(c, T("第三方工具"))
+
+			// 添加可执行文件(折叠面板)
+			ui.Collapsible(c, T("添加可执行文件"), &a.tools.addOpen, func() {
+				ui.Row(c).Gap(8).Padding(10, 0, 0).Children(func() {
+					ui.TextInput(c, &a.tools.addPath).
+						Placeholder(T("点击右侧按钮选择可执行文件")).
+						Grow(1)
+					if ui.Button(c, T("选择可执行文件")).Clicked() {
+						a.pickFile(&a.tools.addPath,
+							T("选择可执行文件"), exeFilters(), nil)
+					}
+					if ui.PrimaryButton(c, T("添加")).Clicked() {
+						a.addThirdTool()
+					}
+				})
+			})
+
+			// 选择与操作
+			ui.Row(c).Gap(8).Children(func() {
+				ui.Select(c, &a.tools.selected, tools.Names()).Grow(1)
+				if ui.Button(c, T("删除")).
+					Disabled(a.tools.selected == "").Clicked() {
+					a.removeThirdTool()
+				}
+				if ui.PrimaryButton(c, T("启动")).
+					Disabled(a.tools.selected == "").Clicked() {
+					a.runThirdTool(c)
+				}
+			})
+		})
+	})
+}
+
+// addThirdTool 添加第三方工具
+func (a *App) addThirdTool() {
+	path := strings.TrimSpace(a.tools.addPath)
+	if path == "" {
+		a.showInfo(T("提示"), T("请选择可执行文件"))
+		return
+	}
+
+	a.svc.Tools.Add(path)
+	a.tools.selected = service.NameOfTool(path)
+
+	// 重置表单
+	a.tools.addPath = ""
+	a.tools.addOpen = false
+}
+
+// removeThirdTool 删除当前选中的工具
+func (a *App) removeThirdTool() {
+	if a.tools.selected == "" {
+		a.showInfo(T("提示"), T("请先选择一个工具"))
+		return
+	}
+	if err := a.svc.Tools.Remove(a.tools.selected); err != nil {
+		a.showInfo(T("删除失败"), err.Error())
+		return
+	}
+	a.tools.selected = ""
+}
+
+// runThirdTool 启动当前选中的工具
+func (a *App) runThirdTool(c *ui.Context) {
+	if err := a.svc.Tools.Run(a.tools.selected); err != nil {
+		a.showInfo(T("启动失败"), err.Error())
+		return
+	}
+	c.Toast(T("已发送启动命令"))
+}

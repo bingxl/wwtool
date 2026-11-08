@@ -2,7 +2,7 @@ package card_test
 
 import (
 	"testing"
-	"wuwa/card"
+	"wwtool/wuwa/card"
 )
 
 func TestGetLinkFromLog(t *testing.T) {

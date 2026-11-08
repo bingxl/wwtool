@@ -1,25 +1,30 @@
 version: '3'
 
+# wuwa 已合并进根模块, 所有路径相对仓库根目录（由根 taskfile 以 wuwa: 前缀引入）
 vars:
-  ENTRY: ./cmd/signin/main.go
+  ENTRY: ./cmd/signin
   OUTPUT_FILE: ./build/kurobbsautosignin
-  
-  # publish 任务上传的服务器名， scp 能识别的名称，包括域名/ip/ssh host名
-  # 需要提前设置好ssh
-  DEPLOY_SERVER: "bingxl" 
+
+  # deploy 上传的服务器名：scp 能识别的域名/ip/ssh host 名，需提前配好 ssh
+  DEPLOY_SERVER: "bingxl"
 
   # golang 编译时默认的值
   GOOS: "{{OS}}"
   GOARCH: "{{ARCH}}"
   EXE_EXT: "{{exeExt}}" # 默认当前平台的二进制扩展名
 
-dotenv: [.env]
+# dotenv 由根 taskfile 声明（Task 不允许被 include 的 taskfile 自带 dotenv）
 
 tasks:
   build:
     desc: golang build，默认当前平台
+    env:
+      # 用 env 而不是 cmd 前缀，避免依赖 sh 的 VAR=value 语法（Windows 默认走 cmd）
+      GOOS: "{{.GOOS}}"
+      GOARCH: "{{.GOARCH}}"
     cmds:
-      - cmd: GOOS={{.GOOS}} GOARCH={{.GOARCH}} go build -ldflags="-s -w" -o {{.OUTPUT_FILE}}{{.EXE_EXT}} {{.ENTRY}}
+      - powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path build | Out-Null"
+      - go build -ldflags="-s -w" -o {{.OUTPUT_FILE}}{{.EXE_EXT}} {{.ENTRY}}
 
   build:linux:
     desc: 打包为linux应用
@@ -38,35 +43,9 @@ tasks:
           GOARCH: amd64
           GOOS: windows
           EXE_EXT: ".exe"
-  
+
   deploy:
     desc: 打包为Linux应用后使用scp 上传到服务器
     deps: [build:linux]
     cmds:
       - scp {{.OUTPUT_FILE}} {{.DEPLOY_SERVER}}:~/qqbot/
-  
-  show:
-    desc: taskfile 测试用法
-    silent: true
-    
-    vars:
-      os: [windows, linux, darwin]
-      arch: [amd64, arm64]
-      exe:
-        map: {windows:".exe", linux: ""}
-
-    cmds:
-      - echo "{{OS}}-{{ARCH}} {{numCPU}} {{exeExt}} {{uuid}}"
-      - echo {{index .os 0}} {{.exe.windows}}
-      - for: {var: os}
-        cmd: echo {{.ITEM}}
-      - for:
-          matrix:
-            OS: {ref: .os}
-            ARCH: {ref: .arch}
-        cmd:
-          echo "{{.ITEM.OS}}/{{.ITEM.ARCH}}"
-
-  withEnv:
-    desc: 使.env 文件生效后运行go命令 task withEnv -- 运行的命令以及参数
-    cmd: "{{.CLI_ARGS}}"
