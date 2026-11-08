@@ -193,9 +193,16 @@ func widgetItemValue(item service.WidgetItemView) string {
 	return strconv.Itoa(item.Cur)
 }
 
-// widgetItemColor 单项颜色: 已达标(满了)用绿色, 还没满用黄色提醒
+// widgetItemColor 单项颜色
+//
+// 进度项: 已达标(满了)用绿色, 还没满用黄色提醒
+// 资源项(结晶波片/结晶单质): 满了意味着溢出浪费, 用黄色; 未满才是正常状态, 用绿色
 func widgetItemColor(t *ui.Theme, item service.WidgetItemView) ui.Color {
-	if item.Done {
+	good := item.Done
+	if item.Resource {
+		good = !good
+	}
+	if good {
 		return t.Success
 	}
 	return t.Warning

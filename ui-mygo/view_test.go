@@ -163,7 +163,7 @@ func TestWidgetLayout(t *testing.T) {
 	}
 }
 
-// TestWidgetItemColor 进度未满用黄色, 已满用绿色
+// TestWidgetItemColor 进度项未满黄色/已满绿色; 资源项相反(未满绿/已满黄)
 func TestWidgetItemColor(t *testing.T) {
 	theme := ui.LightTheme()
 	sameColor := func(a, b ui.Color) bool {
@@ -175,11 +175,20 @@ func TestWidgetItemColor(t *testing.T) {
 		t.Fatal("主题的 Warning 与 Success 不应是同一个颜色")
 	}
 
-	if got := widgetItemColor(theme, service.WidgetItemView{Name: "结晶波片", Cur: 70, Total: 240}); !sameColor(got, theme.Warning) {
-		t.Errorf("未满的应用黄色(Warning), got %+v", got)
+	// 进度项: 未满黄、已满绿
+	if got := widgetItemColor(theme, service.WidgetItemView{Name: "活跃度", Cur: 40, Total: 100}); !sameColor(got, theme.Warning) {
+		t.Errorf("进度项未满应用黄色(Warning), got %+v", got)
 	}
 	if got := widgetItemColor(theme, service.WidgetItemView{Name: "活跃度", Cur: 100, Total: 100, Done: true}); !sameColor(got, theme.Success) {
-		t.Errorf("已满的应用绿色(Success), got %+v", got)
+		t.Errorf("进度项已满应用绿色(Success), got %+v", got)
+	}
+
+	// 资源项: 未满绿(正常)、已满黄(溢出浪费)
+	if got := widgetItemColor(theme, service.WidgetItemView{Name: "结晶波片", Cur: 70, Total: 240, Resource: true}); !sameColor(got, theme.Success) {
+		t.Errorf("资源项未满应用绿色(Success), got %+v", got)
+	}
+	if got := widgetItemColor(theme, service.WidgetItemView{Name: "结晶单质", Cur: 480, Total: 480, Done: true, Resource: true}); !sameColor(got, theme.Warning) {
+		t.Errorf("资源项已满应用黄色(Warning), got %+v", got)
 	}
 }
 

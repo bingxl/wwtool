@@ -81,11 +81,11 @@ func TestWidgetItemsSkipEmpty(t *testing.T) {
 	}
 }
 
-// TestWidgetItemsRemaining 战歌重奏展示剩余次数, 应把已用次数取反
-func TestWidgetItemsRemaining(t *testing.T) {
+// TestWidgetItemsCountdown 战歌重奏的 cur 本身就是剩余次数, 不做取反换算
+func TestWidgetItemsCountdown(t *testing.T) {
 	w := kujiequ.WidgetResponseData{
 		GameID:     gameIDWutheringWaves,
-		WeeklyData: kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 1, Total: 3},
+		WeeklyData: kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 2, Total: 3},
 	}
 	items := newWidgetView(w).Items
 	if len(items) != 1 {
@@ -93,17 +93,17 @@ func TestWidgetItemsRemaining(t *testing.T) {
 	}
 	weekly := items[0]
 	if weekly.Cur != 2 || weekly.Total != 3 {
-		t.Fatalf("战歌重奏 应显示剩余 2/3, got %d/%d", weekly.Cur, weekly.Total)
+		t.Fatalf("战歌重奏 应原样显示剩余 2/3, got %d/%d", weekly.Cur, weekly.Total)
 	}
 }
 
-// TestWidgetItemDone 达标判定: 正向项满上限、"剩余次数"式项已用完都算达标
+// TestWidgetItemDone 达标判定: 进度项满上限、"剩余次数"式项归零都算达标
 func TestWidgetItemDone(t *testing.T) {
 	w := kujiequ.WidgetResponseData{
 		GameID:          gameIDWutheringWaves,
 		EnergyData:      kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
 		LivenessData:    kujiequ.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
-		WeeklyData:      kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 3, Total: 3},
+		WeeklyData:      kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 0, Total: 3},
 		WeeklyFrameData: kujiequ.WidgetItemData{Name: "周度游历", Cur: 6000, Total: 6000},
 		NewTowerData:    kujiequ.WidgetItemData{Name: "终焉矩阵-奇点扩张", Cur: 40490, Total: 0},
 		BattlePassData: []kujiequ.WidgetItemData{
@@ -127,15 +127,58 @@ func TestWidgetItemDone(t *testing.T) {
 	if !byName["活跃度"].Done || !byName["周度游历"].Done {
 		t.Errorf("活跃度/周度游历 已满, 应算达标: %+v", byName)
 	}
-	// 战歌重奏 展示剩余次数, 3 次用光后剩余 0 才算达标
+	// 战歌重奏: API 返回 0 表示剩余 0 次, 即本周已全部完成
 	weekly := byName["战歌重奏"]
 	if weekly.Cur != 0 || !weekly.Done {
-		t.Errorf("战歌重奏 用光后应为剩余 0 且达标, got %+v", weekly)
+		t.Errorf("战歌重奏 API 返回 0 应为已完成, got %+v", weekly)
 	}
 	// 电台等级接口不给上限, 业务侧按满级 70 补, 70 级即满
 	level := byName["电台等级"]
 	if level.Total != 70 || !level.Done {
 		t.Errorf("电台等级 70 级应为 70/70 且达标, got %+v", level)
+	}
+}
+
+// TestWidgetItemDoneCountdownNotFinished 战歌重奏还有剩余次数时不算完成
+func TestWidgetItemDoneCountdownNotFinished(t *testing.T) {
+	w := kujiequ.WidgetResponseData{
+		GameID:     gameIDWutheringWaves,
+		WeeklyData: kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 2, Total: 3},
+	}
+	items := newWidgetView(w).Items
+	if len(items) != 1 {
+		t.Fatalf("应只有战歌重奏 1 项, got %+v", items)
+	}
+	if items[0].Done {
+		t.Errorf("还剩 2 次不应算完成, got %+v", items[0])
+	}
+}
+
+// TestWidgetItemResource 结晶波片/结晶单质是资源存量项, 配色语义与进度项相反
+func TestWidgetItemResource(t *testing.T) {
+	w := kujiequ.WidgetResponseData{
+		GameID:          gameIDWutheringWaves,
+		EnergyData:      kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		StoreEnergyData: kujiequ.WidgetItemData{Name: "结晶单质", Cur: 480, Total: 480},
+		LivenessData:    kujiequ.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
+	}
+
+	byName := map[string]WidgetItemView{}
+	for _, item := range newWidgetView(w).Items {
+		byName[item.Name] = item
+	}
+
+	// 未满的资源项: 正常状态(界面用绿色)
+	if item := byName["结晶波片"]; !item.Resource || item.Done {
+		t.Errorf("结晶波片 66/240 应为资源项且未满, got %+v", item)
+	}
+	// 满了的资源项: 数值上 Done=true, 但配合 Resource 界面会标黄提醒溢出
+	if item := byName["结晶单质"]; !item.Resource || !item.Done {
+		t.Errorf("结晶单质 480/480 应为资源项且已满, got %+v", item)
+	}
+	// 进度项不应带资源标记
+	if byName["活跃度"].Resource {
+		t.Error("活跃度 是进度项, 不应标记为资源项")
 	}
 }
 
@@ -167,9 +210,9 @@ func TestWidgetJSONDecode(t *testing.T) {
 			t.Fatalf("第 %d 项应为 %q, got %q", i+1, want, view.Items[i].Name)
 		}
 	}
-	// 战歌重奏展示剩余次数
-	if weekly := view.Items[3]; weekly.Cur != 3 || weekly.Total != 3 {
-		t.Fatalf("战歌重奏 应显示剩余 3/3, got %d/%d", weekly.Cur, weekly.Total)
+	// 战歌重奏: cur 就是剩余次数, 0 表示本周已全部完成
+	if weekly := view.Items[3]; weekly.Cur != 0 || weekly.Total != 3 || !weekly.Done {
+		t.Fatalf("战歌重奏 应为 0/3 且已完成, got %+v", weekly)
 	}
 	// 终焉矩阵的 timePreDesc 不影响数值
 	if newTower := view.Items[2]; newTower.Cur != 40490 || newTower.Total != 0 {

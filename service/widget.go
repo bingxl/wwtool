@@ -20,7 +20,12 @@ type WidgetItemView struct {
 	Name  string // 展示名(长名已换成简称)
 	Cur   int    // 当前数量
 	Total int    // 上限, 0 表示无上限
-	Done  bool   // 是否已达标: 上限已满, 或"剩余次数"式的项已用完
+	Done  bool   // 是否已达标: 进度项已满上限, "剩余次数"式项已归零
+	// Resource 资源存量项(结晶波片/结晶单质)
+	//
+	// 这类项数值满了意味着溢出浪费, "满"不是好状态,
+	// 界面据此反转配色: 未满绿、满了黄
+	Resource bool
 }
 
 // 库街区的 gameId 取值
@@ -29,10 +34,21 @@ const (
 	gameIDWutheringWaves     = 3 // 鸣潮
 )
 
-// showAsRemaining 这些项界面上展示"剩余次数",
-// 而 API 返回的 Cur 是"已用次数", 转换时需要取反
-var showAsRemaining = map[string]bool{
+// countdownItems 数值表示"剩余次数"的项: 剩余归零才是真正做完
+//
+// API 的 cur 本身就是剩余次数(真实响应里 战歌重奏 cur=0/total=3
+// 表示本周已全部打完), 所以不做换算; 达标判定也与进度项相反
+var countdownItems = map[string]bool{
 	"战歌重奏": true,
+}
+
+// resourceItems 资源存量项: 满了是溢出浪费, 未满才是正常状态
+//
+// 这类项的"满"不是好事, 界面配色与进度项相反(未满绿 / 满了黄),
+// 由 WidgetItemView.Resource 交给界面决定
+var resourceItems = map[string]bool{
+	"结晶波片": true,
+	"结晶单质": true,
 }
 
 // knownCaps 接口没有给出上限、但业务上有满值的项
@@ -100,11 +116,8 @@ func widgetItems(w kujiequ.WidgetResponseData) []WidgetItemView {
 			continue
 		}
 		cur := item.Cur
-		// 该规则按接口返回的原始名称匹配
-		remaining := showAsRemaining[item.Name]
-		if remaining {
-			cur = item.Total - item.Cur
-		}
+		// 该规则按接口返回的原始名称匹配(别名只影响展示)
+		countdown := countdownItems[item.Name]
 		if alias, ok := nameAliases[name]; ok {
 			name = alias
 		}
@@ -113,16 +126,21 @@ func widgetItems(w kujiequ.WidgetResponseData) []WidgetItemView {
 		if total == 0 {
 			total = knownCaps[item.Name]
 		}
-		// 达标判定: 正向项看当前值够不够上限, "剩余次数"式的项看是否已用完
+		// 达标判定: 进度项看当前值够不够上限, "剩余次数"式项看是否归零
 		done := false
-		if total > 0 {
-			if remaining {
-				done = cur <= 0
-			} else {
-				done = cur >= total
-			}
+		switch {
+		case countdown:
+			done = cur <= 0
+		case total > 0:
+			done = cur >= total
 		}
-		items = append(items, WidgetItemView{Name: name, Cur: cur, Total: total, Done: done})
+		items = append(items, WidgetItemView{
+			Name:     name,
+			Cur:      cur,
+			Total:    total,
+			Done:     done,
+			Resource: resourceItems[item.Name],
+		})
 	}
 	return items
 }
