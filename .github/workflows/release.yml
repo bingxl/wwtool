@@ -25,7 +25,7 @@ jobs:
 
     # 与 task versioninfo 等价：没有这一步，发布的 exe 会丢掉图标、版本信息和管理员清单
     - name: Generate Windows resources (icon / version info / manifest)
-      run: go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -icon Icon.ico -manifest app.manifest -o ui-mygo/resource.syso versioninfo.json
+      run: go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -icon Icon.ico -manifest app.manifest -o ui-mygo/resource_windows_amd64.syso versioninfo.json
 
     - name: Build Windows executable
       run: |

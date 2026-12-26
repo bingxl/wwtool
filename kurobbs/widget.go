@@ -1,4 +1,4 @@
-package kujiequ
+package kurobbs
 
 import (
 	"bytes"
@@ -7,13 +7,11 @@ import (
 	"log/slog"
 	"net/url"
 	"slices"
-
-	"wwtool/wuwa/req"
 )
 
 // widgetRequestHeaders 返回小组件请求头(模拟安卓客户端)
-func widgetRequestHeaders(token string) map[string]any {
-	return map[string]any{
+func widgetRequestHeaders(token string) map[string]string {
+	return map[string]string{
 		"token":              token,
 		"source":             "android",
 		"sec-ch-ua-mobile":   "?1",
@@ -33,7 +31,7 @@ var widgetAPIs = map[int]string{
 }
 
 // GetWidget 获取指定角色的小组件数据
-func (k *Kujiequ) GetWidget(role RoleInfo) (WidgetResponseData, error) {
+func (k *Client) GetWidget(role RoleInfo) (WidgetResponseData, error) {
 	api, ok := widgetAPIs[role.GameID]
 	if !ok {
 		return WidgetResponseData{}, fmt.Errorf("不支持的游戏 ID: %d", role.GameID)
@@ -48,12 +46,12 @@ func (k *Kujiequ) GetWidget(role RoleInfo) (WidgetResponseData, error) {
 	}
 
 	headers := widgetRequestHeaders(k.token)
-	body, err := req.Post(api, headers, bytes.NewBufferString(payload.Encode()))
+	body, err := k.http.Post(api, headers, bytes.NewBufferString(payload.Encode()))
 	if err != nil {
 		return WidgetResponseData{}, fmt.Errorf("获取小组件失败 角色名:%s, err: %w", role.RoleName, err)
 	}
 
-	var res KujiequResponse[WidgetResponseData]
+	var res Response[WidgetResponseData]
 	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&res); err != nil {
 		return WidgetResponseData{}, err
 	}
@@ -61,7 +59,7 @@ func (k *Kujiequ) GetWidget(role RoleInfo) (WidgetResponseData, error) {
 }
 
 // GetAllWidgets 并发获取所有角色的小组件数据, 按游戏 ID 排序
-func (k *Kujiequ) GetAllWidgets() ([]WidgetResponseData, error) {
+func (k *Client) GetAllWidgets() ([]WidgetResponseData, error) {
 	roles, err := k.FindAllRoles()
 	if err != nil {
 		return nil, fmt.Errorf("获取角色失败: %w", err)
@@ -74,13 +72,13 @@ func (k *Kujiequ) GetAllWidgets() ([]WidgetResponseData, error) {
 	results := make(chan result, len(roles))
 
 	for _, role := range roles {
-		go func() {
+		go func(role RoleInfo) {
 			widget, err := k.GetWidget(role)
 			if err != nil {
 				slog.Error("获取小组件失败", "角色名", role.RoleName, "err", err)
 			}
 			results <- result{widget: widget, err: err}
-		}()
+		}(role)
 	}
 
 	var widgets []WidgetResponseData

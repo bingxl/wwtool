@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -16,29 +16,62 @@ type kujiequState struct {
 	addDevcode string // 添加 devcode 表单
 	addOpen    bool   // 添加面板是否展开
 
+	selected     string // 下拉框当前选中的 token
+	lastSelected string // 上次生效的选中项, 用于检测下拉框切换
+
 	widgets []service.WidgetView // 小组件展示数据
 	err     string               // 加载错误
 	loading bool                 // 是否加载中
 }
 
+// initKujiequ 用 service 当前选中项初始化界面状态
+func (a *App) initKujiequ() {
+	a.kujiequ.selected = a.svc.Kujiequ.Selected()
+	a.kujiequ.lastSelected = a.kujiequ.selected
+}
+
+// syncKujiequSelection 把下拉框的选中变化提交给 service
+func (a *App) syncKujiequSelection() {
+	st := &a.kujiequ
+	k := a.svc.Kujiequ
+	if st.selected == st.lastSelected {
+		return
+	}
+	if st.selected == "" || slices.Contains(k.Tokens(), st.selected) {
+		k.Select(st.selected)
+		st.lastSelected = st.selected
+		return
+	}
+	st.selected = st.lastSelected
+}
+
 // kujiequView 库街区: token 管理, 签到, 小组件展示
 func (a *App) kujiequView(c *ui.Context) {
+	a.syncKujiequSelection()
 	k := a.svc.Kujiequ
 	state := &a.kujiequ
+	t := c.Theme()
 
-	ui.Column(c).Gap(16).Children(func() {
-		// token 管理
+	ui.Column(c).Gap(12).Children(func() {
+		// ---- 主操作卡: 账号选择、添加与签到 ----
 		card(c, func() {
-			cardTitle(c, T("选择token"))
+			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+				cardTitle(c, T("库街区账号"))
+				ui.Badge(c, strconv.Itoa(len(k.Tokens())))
+				ui.Box(c).Grow(1)
+				if ui.Button(c, T("添加Token")).Clicked() {
+					state.addOpen = !state.addOpen
+				}
+			})
 
-			// 添加 token(折叠面板)
-			ui.Collapsible(c, T("添加Token"), &state.addOpen, func() {
+			// 添加 token 面板(一级折叠)
+			if state.addOpen {
 				ui.Column(c).Gap(8).Padding(10, 0, 0).Children(func() {
-					ui.Row(c).Gap(8).Children(func() {
+					ui.Row(c).Gap(8).Wrap().Children(func() {
 						ui.TextInput(c, &state.addToken).
-							Placeholder(T("输入token")).Grow(1)
+							Placeholder(T("输入token")).MinWidth(140).Grow(1)
 						ui.TextInput(c, &state.addDevcode).
-							Placeholder(T("devcode")).Grow(1)
+							Placeholder(T("devcode")).MinWidth(140).Grow(1)
 					})
 					ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 						if ui.PrimaryButton(c, T("添加")).Clicked() {
@@ -46,43 +79,82 @@ func (a *App) kujiequView(c *ui.Context) {
 						}
 					})
 				})
-			})
+			}
 
-			// 选择与操作
-			ui.Row(c).Gap(8).Children(func() {
-				ui.Select(c, &k.SelectedToken, k.Tokens()).Grow(1)
-				if ui.Button(c, T("删除")).
-					Disabled(k.SelectedToken == "").Clicked() {
-					a.deleteKujiequToken()
-				}
-				if ui.Button(c, T("签到")).
-					Disabled(k.SelectedToken == "").Clicked() {
-					a.kujiequSignin()
-				}
-				if ui.PrimaryButton(c, T("获取小组件")).
-					Disabled(k.SelectedToken == "" || state.loading).Clicked() {
-					a.fetchWidgets()
-				}
-			})
+			a.kujiequActions(c, k, state)
 		})
 
-		// 小组件展示
-		card(c, func() {
-			cardTitle(c, T("小组件"))
-			switch {
-			case state.loading:
+		// ---- 小组件 ----
+		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, T("小组件")).FontSize(15).Bold()
+			if len(state.widgets) > 0 && !state.loading {
+				ui.Badge(c, strconv.Itoa(len(state.widgets)))
+			}
+		})
+
+		switch {
+		case state.loading:
+			card(c, func() {
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 					ui.Spinner(c)
 					hintText(c, T("加载中..."))
 				})
-			case state.err != "":
-				ui.Text(c, state.err).TextColor(c.Theme().Text)
-			case len(state.widgets) == 0:
+			})
+		case state.err != "":
+			card(c, func() {
+				ui.Text(c, state.err).TextColor(t.Danger)
+			})
+		case len(state.widgets) == 0:
+			card(c, func() {
 				hintText(c, T("选择 token 后点击获取小组件"))
-			default:
-				widgetCards(c, state.widgets)
-			}
+			})
+		default:
+			widgetCards(c, state.widgets)
+		}
+	})
+}
+
+// kujiequActionNarrowWidth 小于该宽度时 token 选择与操作按钮分两行
+//
+// 手机上(约 360~430dp)四个控件挤在一行会把按钮压得点不到,
+// 桌面窗口最小宽度 560, 不会触发折行
+const kujiequActionNarrowWidth = 520
+
+// kujiequActions 选择 token 与签到/小组件操作
+//
+// 桌面窗口宽, 一行放完; 手机屏窄, token 选择独占一行, 按钮另起一行
+func (a *App) kujiequActions(c *ui.Context, k *service.Kujiequ, state *kujiequState) {
+	width, _ := c.Size()
+	narrow := width < kujiequActionNarrowWidth
+
+	selectToken := func() {
+		ui.Select(c, &state.selected, k.Tokens()).Grow(1)
+	}
+	noToken := state.selected == ""
+	buttons := func() {
+		if ui.Button(c, T("删除")).Disabled(noToken).Clicked() {
+			a.deleteKujiequToken()
+		}
+		if ui.Button(c, T("签到")).Disabled(noToken).Clicked() {
+			a.kujiequSignin()
+		}
+		if ui.PrimaryButton(c, T("获取小组件")).
+			Disabled(noToken || state.loading).Clicked() {
+			a.fetchWidgets()
+		}
+	}
+
+	if narrow {
+		ui.Column(c).Gap(8).Children(func() {
+			selectToken()
+			ui.Row(c).Gap(8).Children(buttons)
 		})
+		return
+	}
+
+	ui.Row(c).Gap(8).Children(func() {
+		selectToken()
+		buttons()
 	})
 }
 
@@ -97,6 +169,10 @@ func (a *App) addKujiequToken() {
 
 	a.svc.Kujiequ.AddToken(token, devcode)
 	a.svc.Kujiequ.Select(token)
+	a.kujiequ.selected = token
+	a.kujiequ.lastSelected = token
+	// 立即落盘: Android 切后台/被回收不会触发 OnQuit, 等退出再存会丢数据
+	a.persist()
 
 	// 重置表单
 	a.kujiequ.addToken = ""
@@ -106,11 +182,15 @@ func (a *App) addKujiequToken() {
 
 // deleteKujiequToken 删除当前选中的 token
 func (a *App) deleteKujiequToken() {
-	if a.svc.Kujiequ.SelectedToken == "" {
+	selected := a.svc.Kujiequ.Selected()
+	if selected == "" {
 		a.showInfo(T("提示"), T("请先选择一个token"))
 		return
 	}
-	a.svc.Kujiequ.DeleteToken(a.svc.Kujiequ.SelectedToken)
+	a.svc.Kujiequ.DeleteToken(selected)
+	a.kujiequ.selected = ""
+	a.kujiequ.lastSelected = ""
+	a.persist()
 }
 
 // kujiequSignin 签到(异步网络请求)
@@ -145,109 +225,4 @@ func (a *App) fetchWidgets() {
 			a.kujiequ.err = ""
 		})
 	}()
-}
-
-// 卡片布局参数
-const (
-	widgetGridGap      = 10  // 卡片之间的间距
-	widgetChromeWidth  = 72  // 窗口两侧被占掉的宽度: 滚动容器内边距 + 卡片内边距 + 滚动条
-	widgetMinCardWidth = 300 // 卡片最小宽度, 决定一行能放几张
-	widgetDenseWidth   = 360 // 卡片够宽时数据项排两列, 窄卡片排一列
-	widgetMaxColumns   = 3   // 最多几列, 再多每张卡片就太窄了
-)
-
-// widgetLayout 按窗口宽度算出卡片列数与每张卡片的宽度
-//
-// 号多时(如 4 个鸣潮号)排成多列, 号少或窗口窄时自动退回单列, 不写死列数。
-// 宽度按像素算而不是用百分比: 卡片在滚动容器里, 百分比会退化成"由内容撑开",
-// 名称与数值就会被挤出卡片
-func widgetLayout(width float32) (cols int, cardWidth float32) {
-	usable := width - widgetChromeWidth
-	cols = min(max(int(usable/widgetMinCardWidth), 1), widgetMaxColumns)
-	return cols, (usable - float32(cols-1)*widgetGridGap) / float32(cols)
-}
-
-// widgetCards 多个角色的小组件按卡片网格排布
-func widgetCards(c *ui.Context, widgets []service.WidgetView) {
-	width, _ := c.Size()
-	cols, cardWidth := widgetLayout(width)
-	tracks := make([]ui.Track, cols)
-	for i := range tracks {
-		tracks[i] = ui.Fixed(cardWidth)
-	}
-	ui.Grid(c).ColumnTracks(tracks...).Gap(widgetGridGap).Children(func() {
-		for _, w := range widgets {
-			widgetCard(c, w, cardWidth)
-		}
-	})
-}
-
-// widgetItemValue 单项数值文案
-//
-// Total 为 0 表示该项没有上限(积分, 如 终焉矩阵), 此时只显示当前值,
-// 不拼成 "40490/0"
-func widgetItemValue(item service.WidgetItemView) string {
-	if item.Total > 0 {
-		return fmt.Sprintf("%d/%d", item.Cur, item.Total)
-	}
-	return strconv.Itoa(item.Cur)
-}
-
-// widgetItemColor 单项颜色
-//
-// 进度项: 已达标(满了)用绿色, 还没满用黄色提醒
-// 资源项(结晶波片/结晶单质): 满了意味着溢出浪费, 用黄色; 未满才是正常状态, 用绿色
-func widgetItemColor(t *ui.Theme, item service.WidgetItemView) ui.Color {
-	good := item.Done
-	if item.Resource {
-		good = !good
-	}
-	if good {
-		return t.Success
-	}
-	return t.Warning
-}
-
-// widgetCard 单个角色的小组件卡片
-//
-// 展示用的数据项已经在 service 层挑好并换算完毕, 这里只负责排版:
-// 卡片窄时用"名称 …… 数值"的单列(左右对齐, 免得挤在一起),
-// 卡片宽时用两列网格, 一屏能看到更多角色
-func widgetCard(c *ui.Context, w service.WidgetView, cardWidth float32) {
-	t := c.Theme()
-	ui.Column(c).Width(cardWidth).Padding(12).Gap(8).Radius(10).
-		Background(t.Background).Border(1, t.Border).Children(func() {
-		// 标题行: 服务器--角色 + 签到状态
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, w.ServerName+" -- "+w.RoleName).Bold().Grow(1)
-			signinTxt := T("未签到")
-			if w.HasSignIn {
-				signinTxt = T("已签到")
-			}
-			ui.Text(c, signinTxt).TextColor(t.TextMuted)
-		})
-
-		if cardWidth >= widgetDenseWidth {
-			// 卡片够宽: 数据项排两列, 名称用次要色, 数值按达成状态着色
-			ui.Grid(c).Columns(2).Gap(4).Children(func() {
-				for _, item := range w.Items {
-					ui.RichText(c,
-						ui.Span{Text: item.Name + ": ", Color: t.TextMuted},
-						ui.Span{Text: widgetItemValue(item), Color: widgetItemColor(t, item)},
-					)
-				}
-			})
-			return
-		}
-
-		// 卡片偏窄: 数据项排一列, 名称靠左数值靠右
-		ui.Column(c).Gap(4).Children(func() {
-			for _, item := range w.Items {
-				ui.Row(c).Gap(8).Children(func() {
-					ui.Text(c, item.Name).TextColor(t.TextMuted).Grow(1)
-					ui.Text(c, widgetItemValue(item)).TextColor(widgetItemColor(t, item))
-				})
-			}
-		})
-	})
 }

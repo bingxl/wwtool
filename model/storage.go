@@ -32,6 +32,11 @@ type FileStorage struct {
 	Path string
 }
 
+// ConfigPath 返回配置文件的完整路径
+func (s FileStorage) ConfigPath() string {
+	return s.Path
+}
+
 func (s FileStorage) Exists() bool {
 	info, err := os.Stat(s.Path)
 	return err == nil && !info.IsDir()

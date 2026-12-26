@@ -4,27 +4,27 @@ import (
 	"encoding/json"
 	"testing"
 
-	"wwtool/wuwa/kujiequ"
+	"wwtool/kurobbs"
 )
 
 // TestWidgetItemsWuwa 鸣潮(游戏 3)应挑选鸣潮专有的数据项
 func TestWidgetItemsWuwa(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:          gameIDWutheringWaves,
 		ServerName:      "鸣潮",
 		RoleName:        "可乐",
 		HasSignIn:       true,
-		EnergyData:      kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
-		LivenessData:    kujiequ.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
-		StoreEnergyData: kujiequ.WidgetItemData{Name: "结晶单质", Cur: 345, Total: 480},
-		TowerData:       kujiequ.WidgetItemData{Name: "逆境深塔·深境区", Cur: 12, Total: 36},
-		SlashTowerData:  kujiequ.WidgetItemData{Name: "冥歌海墟·禁忌海域", Cur: 0, Total: 0},
-		NewTowerData:    kujiequ.WidgetItemData{Name: "终焉矩阵-奇点扩张", Cur: 40490, Total: 0},
-		WeeklyData:      kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 1, Total: 3},
-		WeeklyFrameData: kujiequ.WidgetItemData{Name: "周度游历", Cur: 6000, Total: 6000},
+		EnergyData:      kurobbs.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		LivenessData:    kurobbs.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
+		StoreEnergyData: kurobbs.WidgetItemData{Name: "结晶单质", Cur: 345, Total: 480},
+		TowerData:       kurobbs.WidgetItemData{Name: "逆境深塔·深境区", Cur: 12, Total: 36},
+		SlashTowerData:  kurobbs.WidgetItemData{Name: "冥歌海墟·禁忌海域", Cur: 0, Total: 0},
+		NewTowerData:    kurobbs.WidgetItemData{Name: "终焉矩阵-奇点扩张", Cur: 40490, Total: 0},
+		WeeklyData:      kurobbs.WidgetItemData{Name: "战歌重奏", Cur: 1, Total: 3},
+		WeeklyFrameData: kurobbs.WidgetItemData{Name: "周度游历", Cur: 6000, Total: 6000},
 		// 3.4 起千道门扉的异想并入周度游历, 有周度游历时不再单独展示
-		WeeklyRougeData: kujiequ.WidgetItemData{Name: "千道门扉的异想", Cur: 0, Total: 6000},
-		BattlePassData: []kujiequ.WidgetItemData{
+		WeeklyRougeData: kurobbs.WidgetItemData{Name: "千道门扉的异想", Cur: 0, Total: 6000},
+		BattlePassData: []kurobbs.WidgetItemData{
 			{Name: "电台等级", Cur: 20, Total: 0},
 		},
 	}
@@ -55,9 +55,9 @@ func TestWidgetItemsWuwa(t *testing.T) {
 
 // TestWidgetItemsWeeklyFrameFallback 老版本没有周度游历时, 退回展示千道门扉的异想
 func TestWidgetItemsWeeklyFrameFallback(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:          gameIDWutheringWaves,
-		WeeklyRougeData: kujiequ.WidgetItemData{Name: "千道门扉的异想", Cur: 6000, Total: 6000},
+		WeeklyRougeData: kurobbs.WidgetItemData{Name: "千道门扉的异想", Cur: 6000, Total: 6000},
 	}
 	items := newWidgetView(w).Items
 	if len(items) != 1 {
@@ -70,9 +70,9 @@ func TestWidgetItemsWeeklyFrameFallback(t *testing.T) {
 
 // TestWidgetItemsSkipEmpty 玩法未开放时接口返回 null(解码成零值), 不应出现在视图里
 func TestWidgetItemsSkipEmpty(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:     gameIDWutheringWaves,
-		EnergyData: kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		EnergyData: kurobbs.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
 		// NewTowerData / TowerData 等未开放, 保持零值
 	}
 	items := newWidgetView(w).Items
@@ -83,9 +83,9 @@ func TestWidgetItemsSkipEmpty(t *testing.T) {
 
 // TestWidgetItemsCountdown 战歌重奏的 cur 本身就是剩余次数, 不做取反换算
 func TestWidgetItemsCountdown(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:     gameIDWutheringWaves,
-		WeeklyData: kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 2, Total: 3},
+		WeeklyData: kurobbs.WidgetItemData{Name: "战歌重奏", Cur: 2, Total: 3},
 	}
 	items := newWidgetView(w).Items
 	if len(items) != 1 {
@@ -99,14 +99,14 @@ func TestWidgetItemsCountdown(t *testing.T) {
 
 // TestWidgetItemDone 达标判定: 进度项满上限、"剩余次数"式项归零都算达标
 func TestWidgetItemDone(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:          gameIDWutheringWaves,
-		EnergyData:      kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
-		LivenessData:    kujiequ.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
-		WeeklyData:      kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 0, Total: 3},
-		WeeklyFrameData: kujiequ.WidgetItemData{Name: "周度游历", Cur: 6000, Total: 6000},
-		NewTowerData:    kujiequ.WidgetItemData{Name: "终焉矩阵-奇点扩张", Cur: 40490, Total: 0},
-		BattlePassData: []kujiequ.WidgetItemData{
+		EnergyData:      kurobbs.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		LivenessData:    kurobbs.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
+		WeeklyData:      kurobbs.WidgetItemData{Name: "战歌重奏", Cur: 0, Total: 3},
+		WeeklyFrameData: kurobbs.WidgetItemData{Name: "周度游历", Cur: 6000, Total: 6000},
+		NewTowerData:    kurobbs.WidgetItemData{Name: "终焉矩阵-奇点扩张", Cur: 40490, Total: 0},
+		BattlePassData: []kurobbs.WidgetItemData{
 			{Name: "电台等级", Cur: 70, Total: 0},
 		},
 	}
@@ -141,9 +141,9 @@ func TestWidgetItemDone(t *testing.T) {
 
 // TestWidgetItemDoneCountdownNotFinished 战歌重奏还有剩余次数时不算完成
 func TestWidgetItemDoneCountdownNotFinished(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:     gameIDWutheringWaves,
-		WeeklyData: kujiequ.WidgetItemData{Name: "战歌重奏", Cur: 2, Total: 3},
+		WeeklyData: kurobbs.WidgetItemData{Name: "战歌重奏", Cur: 2, Total: 3},
 	}
 	items := newWidgetView(w).Items
 	if len(items) != 1 {
@@ -156,11 +156,11 @@ func TestWidgetItemDoneCountdownNotFinished(t *testing.T) {
 
 // TestWidgetItemResource 结晶波片/结晶单质是资源存量项, 配色语义与进度项相反
 func TestWidgetItemResource(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:          gameIDWutheringWaves,
-		EnergyData:      kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
-		StoreEnergyData: kujiequ.WidgetItemData{Name: "结晶单质", Cur: 480, Total: 480},
-		LivenessData:    kujiequ.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
+		EnergyData:      kurobbs.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		StoreEnergyData: kurobbs.WidgetItemData{Name: "结晶单质", Cur: 480, Total: 480},
+		LivenessData:    kurobbs.WidgetItemData{Name: "活跃度", Cur: 100, Total: 100},
 	}
 
 	byName := map[string]WidgetItemView{}
@@ -195,7 +195,7 @@ func TestWidgetJSONDecode(t *testing.T) {
 		"weeklyFrameData":{"name":"周度游历","cur":6000,"total":6000},
 		"weeklyRougeData":{"name":"千道门扉的异想","cur":0,"total":6000}}}`
 
-	var res kujiequ.KujiequResponse[kujiequ.WidgetResponseData]
+	var res kurobbs.Response[kurobbs.WidgetResponseData]
 	if err := json.Unmarshal([]byte(payload), &res); err != nil {
 		t.Fatalf("解析响应失败: %v", err)
 	}
@@ -222,17 +222,17 @@ func TestWidgetJSONDecode(t *testing.T) {
 
 // TestWidgetItemsPunishingGrayRaven 战双(游戏 2)应挑选战双专有的数据项
 func TestWidgetItemsPunishingGrayRaven(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:     gameIDPunishingGrayRaven,
-		ActionData: kujiequ.WidgetItemData{Name: "血清", Cur: 30, Total: 120},
-		DormData:   kujiequ.WidgetItemData{Name: "委托情况", Cur: 2, Total: 4},
+		ActionData: kurobbs.WidgetItemData{Name: "血清", Cur: 30, Total: 120},
+		DormData:   kurobbs.WidgetItemData{Name: "委托情况", Cur: 2, Total: 4},
 		// 战双的每日活跃 name 为 null, 名字在 key 上
-		ActiveData: kujiequ.WidgetItemData{Key: "每日活跃", Cur: 40, Total: 100},
-		BossData: []kujiequ.WidgetItemData{
+		ActiveData: kurobbs.WidgetItemData{Key: "每日活跃", Cur: 40, Total: 100},
+		BossData: []kurobbs.WidgetItemData{
 			{Name: "副本挑战", Cur: 1, Total: 3},
 		},
 		// 鸣潮专有的字段不应出现在战双的视图里
-		EnergyData: kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		EnergyData: kurobbs.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
 	}
 
 	items := newWidgetView(w).Items
@@ -251,10 +251,10 @@ func TestWidgetItemsPunishingGrayRaven(t *testing.T) {
 
 // TestWidgetItemsUnknownGame 未知游戏 ID 不应展示任何数据项
 func TestWidgetItemsUnknownGame(t *testing.T) {
-	w := kujiequ.WidgetResponseData{
+	w := kurobbs.WidgetResponseData{
 		GameID:     99,
-		ActionData: kujiequ.WidgetItemData{Name: "血清", Cur: 30, Total: 120},
-		EnergyData: kujiequ.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
+		ActionData: kurobbs.WidgetItemData{Name: "血清", Cur: 30, Total: 120},
+		EnergyData: kurobbs.WidgetItemData{Name: "结晶波片", Cur: 66, Total: 240},
 	}
 	if items := newWidgetView(w).Items; len(items) != 0 {
 		t.Fatalf("未知游戏应无数据项, got %d", len(items))

@@ -1,7 +1,7 @@
 version: '3'
 
 # 库街区接口测试凭据（k_token 等）；文件缺失时 task 会静默跳过
-dotenv: ['./wuwa/.env']
+dotenv: ['./.env']
 
 includes:
   wuwa:
@@ -14,9 +14,9 @@ includes:
 tasks:
 
   versioninfo:
-    desc: "生成 ui-mygo/resource.syso（版本信息 + 图标 + manifest，SmartScreen/UAC 识别发布者信息的依据之一）"
+    desc: "生成 ui-mygo/resource_windows_amd64.syso（版本信息 + 图标 + manifest，SmartScreen/UAC 识别发布者信息的依据之一；文件名带平台后缀，Android 构建不会链接它）"
     cmds:
-      - cmd: go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -icon Icon.ico -manifest app.manifest -o ui-mygo/resource.syso versioninfo.json
+      - cmd: go run github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1 -64 -icon Icon.ico -manifest app.manifest -o ui-mygo/resource_windows_amd64.syso versioninfo.json
         # 离线且未缓存依赖时跳过，不阻塞构建
         ignore_error: true
 
@@ -53,19 +53,48 @@ tasks:
     cmds:
       - go run ./ui-mygo/
 
+  android:
+    desc: "打包 Android 到 build/android/（.apk + .aab；首次自动生成上传签名密钥）"
+    cmds:
+      # 需要 SDK + NDK + JDK，先跑 task android:doctor 检查
+      - pwsh -NoProfile -File scripts/android.ps1
+
+  android:arm64:
+    desc: "只打 arm64 一个 ABI 的 Android 包（真机调试用，快很多）"
+    cmds:
+      - pwsh -NoProfile -File scripts/android.ps1 -Platform android/arm64
+
+  android:debug:
+    desc: "Android debug 包（Gradle 调试密钥签名，供装机调试；输出到 build/android-debug/android/，不覆盖正式包）"
+    cmds:
+      - pwsh -NoProfile -File scripts/android.ps1 -Debug
+
+  android:key:
+    desc: "只生成 Android 上传签名密钥 build/signing/android.jks（幂等，已存在则跳过）"
+    cmds:
+      - pwsh -NoProfile -File scripts/android.ps1 -GenerateKey
+
+  android:doctor:
+    desc: "检查 Android 打包工具链（SDK / NDK / JDK / adb / 设备）；Gradle 需 JDK 17~24，android.ps1 会自动挑选"
+    dir: ./ui-mygo
+    cmds:
+      - go tool mygo doctor
+
   test:
     desc: "运行根模块与 ui-mygo 的测试（库街区测试需要 k_token 等环境变量）"
     cmds:
-      # 脚本里临时移出 ui-mygo/resource.syso：它的 requireAdministrator 清单
+      # 脚本里临时移出 ui-mygo/resource_windows_amd64.syso：它的 requireAdministrator 清单
       # 会让测试二进制也被要求提权，普通终端跑不起来（详见 scripts/test.ps1）
-      - powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
+      - pwsh -NoProfile -File scripts/test.ps1
 
   vet:
     desc: "静态检查（gofmt 除外）"
     cmds:
       - go vet ./... wwtool/ui-mygo/...
+      # 手机端视图只在 android/mobile 标记下参与编译，单独检一遍
+      - go vet -tags mobile wwtool/ui-mygo/...
 
   fmt:
     desc: "格式化 Go 代码"
     cmds:
-      - gofmt -w -l ./cmd ./genshin ./i18n ./model ./service ./sysutil ./wuwa ./ui-mygo
+      - gofmt -w -l ./cmd ./genshin ./httpx ./i18n ./kurobbs ./model ./service ./sysutil ./wuwa ./ui-mygo

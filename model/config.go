@@ -16,6 +16,12 @@ import (
 //go:embed default_config.yaml
 var defaultConfigFS embed.FS
 
+// DefaultLaunchArgs 鸣潮默认启动参数
+//
+// 新版启动器按资源档位分包, 直接启动游戏本体 exe 时必须用 -krqlv 指定
+// 已下载的档位; 旧配置文件里没有 launch-args 字段时也用它补齐
+const DefaultLaunchArgs = "-krqlv=hd"
+
 // KujiequToken 库街区凭据
 type KujiequToken struct {
 	Token   string `yaml:"token"`
@@ -33,11 +39,13 @@ type GamePath struct {
 type Config struct {
 	GamePaths        []GamePath        `yaml:"game-paths"`         // 游戏路径列表, 存放游戏根目录路径，不是启动器路径
 	ExeName          string            `yaml:"exe-name"`           // 游戏可执行文件名
+	LaunchArgs       string            `yaml:"launch-args"`        // 鸣潮启动参数, 空格分隔(默认 -krqlv=hd)
 	LinkServers      map[string]string `yaml:"link-servers"`       // 软链接配置 {server:targetPath}
 	LastSelectedPath int               `yaml:"last-selected-path"` // 上次选中的路径索引
 	LinkSrcPath      string            `yaml:"link-src-path"`      // 软链接源路径,相对于游戏跟目录
 	ThirdTools       []string          `yaml:"third-tools"`        // 小工具
 	Tokens           []KujiequToken    `yaml:"tokens"`             // 库街区token
+	GachaPlayerID    string            `yaml:"gacha-player-id"`    // 抽卡分析当前查看的游戏账号 ID
 
 	GenshinPath string `yaml:"genshin-path"` // 原神游戏路径
 }

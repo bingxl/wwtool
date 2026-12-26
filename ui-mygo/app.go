@@ -1,7 +1,7 @@
 package main
 
 import (
-	"runtime"
+	"log/slog"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -16,6 +16,7 @@ var T = i18n.T
 // tab ID, 用于按语义定位 tab 而不是按下标定位
 const (
 	tabWuwa    = "wuwa"
+	tabGacha   = "gacha"
 	tabGenshin = "genshin"
 	tabKujiequ = "kujiequ"
 	tabTools   = "tools"
@@ -26,17 +27,20 @@ const (
 //
 // 标签与渲染函数绑定在一起, 避免"标签列表"与"下标 switch"两处各写一遍导致错位
 type tab struct {
-	id          string
-	label       string
-	windowsOnly bool // 依赖 Windows 特性(符号链接/config.ini)的 tab
-	render      func(c *ui.Context)
+	id     string
+	label  string
+	render func(c *ui.Context)
 }
 
 // App 应用状态
 //
 // mygo 的视图是状态的函数: view 每帧读取这些字段重建界面,
 // 事件处理中直接修改字段, 框架负责重绘。
-// 各 tab 的表单/加载状态按页拆到对应的 state 结构体里, 避免一个结构体堆满所有页面
+// 各 tab 的表单/加载状态按页拆到对应的 state 结构体里, 避免一个结构体堆满所有页面。
+//
+// 桌面与手机两套界面共用的状态放在本结构体, 平台独有的状态(鸣潮/原神/工具/帮助
+// 四个桌面 tab 的表单与进程轮询)放在 platformState 里, 由 app_desktop.go 与
+// app_mobile.go 各自定义。
 type App struct {
 	win *mygo.Window
 	svc *service.Services
@@ -46,26 +50,23 @@ type App struct {
 	// tabs 当前平台可用的 tab 定义, 在 New 时构建一次
 	tabs []tab
 
-	// ---- 各 tab 的界面状态 ----
-	wuwa    wuwaState
-	genshin genshinState
+	// 库街区 tab 的界面状态(桌面与手机共用)
 	kujiequ kujiequState
-	tools   toolsState
-	help    helpState
 
 	// ---- 对话框状态 ----
 	dialog dialogState
 
 	// pendingToast 异步操作完成后待展示的 toast, 在视图构建时消费
 	pendingToast string
+
+	platformState
 }
 
-// dialogState 对话框状态
+// dialogState 各平台共用的对话框状态
 type dialogState struct {
-	infoOpen     bool   // 信息对话框
-	infoTitle    string // 信息对话框标题
-	infoMessage  string // 信息对话框内容
-	viewGameOpen bool   // 查看游戏信息对话框
+	infoOpen    bool   // 信息对话框
+	infoTitle   string // 信息对话框标题
+	infoMessage string // 信息对话框内容
 }
 
 // NewApp 基于已装配好的业务服务创建应用
@@ -74,8 +75,8 @@ type dialogState struct {
 // 因此本包不依赖 model, 测试时也能直接注入 service 的替身
 func NewApp(svc *service.Services) *App {
 	app := &App{svc: svc}
+	app.initPlatform()
 	app.tabs = app.buildTabs()
-	app.help.docs = helpDocs()
 	return app
 }
 
@@ -84,24 +85,16 @@ func (a *App) SaveAll() error {
 	return a.svc.Save()
 }
 
-// buildTabs 构造当前平台可用的 tab 定义
-func (a *App) buildTabs() []tab {
-	all := []tab{
-		{id: tabWuwa, label: T("鸣潮"), windowsOnly: true, render: a.homeView},
-		{id: tabGenshin, label: T("原神"), windowsOnly: true, render: a.genshinView},
-		{id: tabKujiequ, label: T("库街区"), render: a.kujiequView},
-		{id: tabTools, label: T("工具"), render: a.thirdToolView},
-		{id: tabHelp, label: T("帮助"), render: a.helpView},
+// persist 在交互修改配置后立即落盘
+//
+// 桌面端还有 OnQuit 兜底, 但 Android 上切后台、被系统回收都不会触发 OnQuit,
+// 若只等退出时保存, 用户输入的 token / devcode 会在下次启动时丢失。
+// 因此所有写配置的交互都必须当场调用本方法, 失败要显式告知用户。
+func (a *App) persist() {
+	if err := a.SaveAll(); err != nil {
+		slog.Error("保存配置失败", "err", err)
+		a.showInfo(T("提示"), T("保存配置失败")+"："+err.Error())
 	}
-
-	tabs := make([]tab, 0, len(all))
-	for _, t := range all {
-		if t.windowsOnly && runtime.GOOS != "windows" {
-			continue
-		}
-		tabs = append(tabs, t)
-	}
-	return tabs
 }
 
 // tabLabels 返回 tab 标签文本, 顺序与 tabs 一致
@@ -121,35 +114,6 @@ func (a *App) TabIndex(id string) int {
 		}
 	}
 	return -1
-}
-
-// ---- 主视图 ----
-
-// view 主视图: tab 栏 + 当前 tab 内容 + 对话框
-func (a *App) view(c *ui.Context) {
-	ui.Column(c).Fill().Children(func() {
-		// tab 栏
-		ui.Tabs(c, &a.tab, a.tabLabels()...)
-
-		// tab 内容(可滚动, 适配小窗口)
-		ui.Scroll(c).Grow(1).Fill().Padding(16).Gap(16).Children(func() {
-			if a.tab >= 0 && a.tab < len(a.tabs) {
-				a.tabs[a.tab].render(c)
-			}
-		})
-	})
-
-	// 信息对话框(AlertDialog 自带开合管理)
-	ui.AlertDialog(c, &a.dialog.infoOpen, a.dialog.infoTitle, a.dialog.infoMessage, T("确定"))
-
-	// 查看游戏信息对话框
-	a.viewGameDialog(c)
-
-	// 消费待展示的 toast(供 goroutine 中的异步结果使用)
-	if a.pendingToast != "" {
-		c.Toast(a.pendingToast)
-		a.pendingToast = ""
-	}
 }
 
 // ---- 对话框辅助 ----
@@ -180,28 +144,15 @@ func (a *App) update(fn func()) {
 	a.win.Update(fn)
 }
 
-// viewGameDialog 查看游戏信息对话框
-func (a *App) viewGameDialog(c *ui.Context) {
-	ui.Modal(c, &a.dialog.viewGameOpen, func() {
-		game, err := a.svc.Wuwa.Current()
-		if err != nil {
-			// 无有效选中时直接关闭
-			a.dialog.viewGameOpen = false
-			return
-		}
-		multiple := "❌"
-		if game.HasMultipleServer {
-			multiple = "✅"
-		}
-		ui.Column(c).Gap(12).Children(func() {
-			ui.Text(c, T("游戏信息")).FontSize(16).Bold()
-			infoRow(c, T("目录"), game.Path)
-			infoRow(c, T("多服"), multiple)
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if ui.PrimaryButton(c, T("关闭")).Clicked() {
-					a.dialog.viewGameOpen = false
-				}
-			})
-		})
-	})
+// infoDialog 渲染共用的信息对话框
+func (a *App) infoDialog(c *ui.Context) {
+	ui.AlertDialog(c, &a.dialog.infoOpen, a.dialog.infoTitle, a.dialog.infoMessage, T("确定"))
+}
+
+// consumeToast 消费待展示的 toast(供 goroutine 中的异步结果使用)
+func (a *App) consumeToast(c *ui.Context) {
+	if a.pendingToast != "" {
+		c.Toast(a.pendingToast)
+		a.pendingToast = ""
+	}
 }

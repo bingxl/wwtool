@@ -1,0 +1,22 @@
+{
+  "name": "ww tool",
+  "slug": "ww-tool",
+  "identifier": "cn.bingx.wwtool",
+  "version": "1.0.0",
+  "copyright": "© wwtool",
+  "publisher": "wwtool",
+  "main": ".",
+  "icon": "resources/icon.png",
+  "out": "../build",
+  "android": {
+    "minSdk": 26,
+    "versionCode": 10000,
+    "keystore": "../build/signing/android.jks",
+    "keyAlias": "wwtool",
+    "adaptiveIcon": {
+      "foreground": "resources/icon-foreground.png",
+      "background": "#ffffff"
+    },
+    "splash": "#ffffff"
+  }
+}

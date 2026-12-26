@@ -1,7 +1,8 @@
 // ww tool 的 mygo 原生 UI 入口
 //
-// 使用 github.com/egoist/mygo 的纯 Go 原生 UI:
-//   - 无 CGO 依赖, 跨平台编译
+// 使用 github.com/egoist/mygo 的原生 UI:
+//   - 桌面端纯 Go 无 CGO, 跨平台编译
+//   - 手机端(Android)由 mygo 打包成 APK/AAB, Go 代码以 CGO 共享库链接进宿主
 //   - 视图是状态的函数, 每帧重建
 //   - 配置文件路径与旧版(fyne)一致, 兼容已有配置(model.DefaultFileStorage)
 //
@@ -14,7 +15,6 @@ import (
 	"os"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
 
 	// 注册 mygo 内置控件的简体中文字符串
 	_ "github.com/egoist/mygo/locales/zh-Hans"
@@ -38,18 +38,13 @@ func main() {
 	}
 
 	mygo.App.WhenReady(func() {
-		app.win = mygo.NewWindow(mygo.WindowOptions{
-			Title:     "ww tool",
-			Width:     690,
-			Height:    500,
-			MinWidth:  560,
-			MinHeight: 420,
-			Content:   ui.View(app.view),
-		})
+		// 桌面/手机的窗口与页面装配按平台各自实现(app_desktop.go / app_mobile.go)
+		app.openWindows()
 	})
 
 	// 退出时保存配置
 	mygo.App.OnQuit(func() {
+		app.shutdown()
 		if err := app.SaveAll(); err != nil {
 			slog.Error("保存配置失败", "err", err)
 		}

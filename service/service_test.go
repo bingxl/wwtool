@@ -46,13 +46,17 @@ func TestWuwaAddAndSelect(t *testing.T) {
 	}
 }
 
-// TestWuwaAddRejectsEmpty 名称或路径为空时应被忽略
+// TestWuwaAddRejectsEmpty 名称或路径为空时应返回哨兵错误
 func TestWuwaAddRejectsEmpty(t *testing.T) {
 	svc, _, _ := newTestServices(t)
 	before := len(svc.Wuwa.Names())
 
-	svc.Wuwa.Add("", "D:/Games/Test", true)
-	svc.Wuwa.Add("空路径", "", true)
+	if err := svc.Wuwa.Add("", "D:/Games/Test", true); !errors.Is(err, ErrEmptyGameName) {
+		t.Fatalf("空名称 err = %v, want ErrEmptyGameName", err)
+	}
+	if err := svc.Wuwa.Add("空路径", "", true); !errors.Is(err, ErrEmptyGamePath) {
+		t.Fatalf("空路径 err = %v, want ErrEmptyGamePath", err)
+	}
 	if len(svc.Wuwa.Names()) != before {
 		t.Fatal("空名称/空路径不应写入配置")
 	}
@@ -65,8 +69,8 @@ func TestWuwaRemoveClearsSelection(t *testing.T) {
 	svc.Wuwa.Select("测试服")
 
 	svc.Wuwa.Remove("测试服")
-	if svc.Wuwa.SelectedGame != "" {
-		t.Fatalf("删除后 SelectedGame 应清空, got %q", svc.Wuwa.SelectedGame)
+	if svc.Wuwa.Selected() != "" {
+		t.Fatalf("删除后 Selected 应清空, got %q", svc.Wuwa.Selected())
 	}
 	if svc.Wuwa.ValidSelected() {
 		t.Fatal("删除后不应处于有效选中状态")
@@ -100,6 +104,30 @@ func TestWuwaRunWithoutSelection(t *testing.T) {
 	}
 }
 
+// TestWuwaCanSwitchServer 切服按钮的可用状态随选中游戏的多服属性变化
+func TestWuwaCanSwitchServer(t *testing.T) {
+	svc, _, _ := newTestServices(t)
+	svc.Wuwa.Add("单服", "D:/Games/Single", false)
+	svc.Wuwa.Add("多服", "D:/Games/Multi", true)
+
+	svc.Wuwa.Select("")
+	if svc.Wuwa.CanSwitchServer() {
+		t.Fatal("未选中时不应允许切服")
+	}
+	svc.Wuwa.Select("单服")
+	if svc.Wuwa.CanSwitchServer() {
+		t.Fatal("单服游戏不应允许切服")
+	}
+	svc.Wuwa.Select("多服")
+	if !svc.Wuwa.CanSwitchServer() {
+		t.Fatal("多服游戏应允许切服")
+	}
+	svc.Wuwa.Select("单服")
+	if svc.Wuwa.CanSwitchServer() {
+		t.Fatal("切回单服游戏后应重新禁用切服")
+	}
+}
+
 // TestToolsAddAndRemove 工具按路径去重存储, 按文件名删除
 func TestToolsAddAndRemove(t *testing.T) {
 	svc, _, _ := newTestServices(t)
@@ -117,12 +145,24 @@ func TestToolsAddAndRemove(t *testing.T) {
 	if svc.Tools.IndexOf("a.exe") != -1 {
 		t.Fatal("a.exe 应已删除")
 	}
-	if err := svc.Tools.Remove("不存在.exe"); err == nil {
-		t.Fatal("删除不存在的工具应返回错误")
+	if err := svc.Tools.Remove("不存在.exe"); !errors.Is(err, ErrToolNotFound) {
+		t.Fatalf("删除不存在的工具 err = %v, want ErrToolNotFound", err)
 	}
-	// 启动不存在的程序应返回错误而不是 panic
-	if err := svc.Tools.Run("b.exe"); err == nil {
-		t.Fatal("启动不存在的程序应返回错误")
+	// 启动不存在的程序应返回哨兵错误而不是 panic
+	if err := svc.Tools.Run("不存在.exe"); !errors.Is(err, ErrToolNotFound) {
+		t.Fatalf("启动不存在的程序 err = %v, want ErrToolNotFound", err)
+	}
+}
+
+// TestToolsPath 按名称查完整路径, 不存在返回空串
+func TestToolsPath(t *testing.T) {
+	svc, _, _ := newTestServices(t)
+	svc.Tools.Add("D:/Tools/a.exe")
+	if got, want := svc.Tools.Path("a.exe"), "D:/Tools/a.exe"; got != want {
+		t.Fatalf("Path(a.exe) = %q, want %q", got, want)
+	}
+	if got := svc.Tools.Path("不存在.exe"); got != "" {
+		t.Fatalf("Path(不存在.exe) = %q, want 空串", got)
 	}
 }
 
@@ -140,8 +180,8 @@ func TestKujiequTokens(t *testing.T) {
 	if len(svc.Kujiequ.Tokens()) != 0 {
 		t.Fatal("token 应已删除")
 	}
-	if svc.Kujiequ.SelectedToken != "" {
-		t.Fatal("删除后 SelectedToken 应清空")
+	if svc.Kujiequ.Selected() != "" {
+		t.Fatal("删除后 Selected 应清空")
 	}
 
 	// 未选中 token 时应返回哨兵错误而不是 panic
@@ -164,6 +204,13 @@ func TestGenshinRequiresPath(t *testing.T) {
 	}
 	if err := svc.Genshin.SwitchServer(0); !errors.Is(err, ErrGenshinPathNotSet) {
 		t.Fatalf("SwitchServer err = %v, want ErrGenshinPathNotSet", err)
+	}
+
+	// 有路径但服务器标识非法
+	cfg.GenshinPath = "D:/Genshin/YuanShen.exe"
+	svc = New(store, cfg)
+	if err := svc.Genshin.SwitchServer(0); !errors.Is(err, ErrUnsupportedServer) {
+		t.Fatalf("非法服务器 err = %v, want ErrUnsupportedServer", err)
 	}
 }
 
@@ -218,13 +265,116 @@ func TestSaveRoundtrip(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	restored := New(store, reloaded)
-	if restored.Wuwa.SelectedGame != "测试服" {
-		t.Fatalf("SelectedGame = %q", restored.Wuwa.SelectedGame)
+	if restored.Wuwa.Selected() != "测试服" {
+		t.Fatalf("Selected = %q", restored.Wuwa.Selected())
 	}
 	if len(restored.Kujiequ.Tokens()) != 1 {
 		t.Fatalf("Tokens = %v", restored.Kujiequ.Tokens())
 	}
 	if len(restored.Tools.Names()) != 1 {
 		t.Fatalf("Names = %v", restored.Tools.Names())
+	}
+}
+
+// TestWuwaDefaultLaunchArgs 默认配置带 -krqlv=hd 启动参数
+func TestWuwaDefaultLaunchArgs(t *testing.T) {
+	svc, cfg, _ := newTestServices(t)
+	if cfg.LaunchArgs != model.DefaultLaunchArgs {
+		t.Fatalf("cfg.LaunchArgs = %q, want %q", cfg.LaunchArgs, model.DefaultLaunchArgs)
+	}
+	if got := svc.Wuwa.LaunchArgs(); got != model.DefaultLaunchArgs {
+		t.Fatalf("LaunchArgs() = %q, want %q", got, model.DefaultLaunchArgs)
+	}
+	if got := svc.Wuwa.Krqlv(); got != DefaultKrqlv {
+		t.Fatalf("Krqlv() = %q, want %q", got, DefaultKrqlv)
+	}
+}
+
+// TestWuwaQualityLevels 档位选项由 service 提供: sd/hd/uhd 三档
+func TestWuwaQualityLevels(t *testing.T) {
+	svc, _, _ := newTestServices(t)
+	levels := svc.Wuwa.QualityLevels()
+	want := []string{"sd", "hd", "uhd"}
+	if len(levels) != len(want) {
+		t.Fatalf("QualityLevels() = %+v, want %d 档", levels, len(want))
+	}
+	seen := map[string]bool{}
+	for i, lv := range levels {
+		if lv.Value != want[i] {
+			t.Errorf("第 %d 档 Value = %q, want %q", i, lv.Value, want[i])
+		}
+		if lv.Label == "" || seen[lv.Label] {
+			t.Errorf("第 %d 档 Label = %q, 应非空且互不重复", i, lv.Label)
+		}
+		seen[lv.Label] = true
+	}
+}
+
+// TestWuwaSetKrqlv 只替换 -krqlv 的取值, 其余参数原样保留
+func TestWuwaSetKrqlv(t *testing.T) {
+	tests := []struct {
+		name   string
+		before string
+		level  string
+		want   string
+	}{
+		{"替换默认档位", "-krqlv=hd", "uhd", "-krqlv=uhd"},
+		{"保留前后其它参数", "-windowed -krqlv=hd -dx11", "sd", "-windowed -krqlv=sd -dx11"},
+		{"参数在开头时不能吃掉空白", "-krqlv=hd -windowed", "uhd", "-krqlv=uhd -windowed"},
+		{"缺失时追加", "-windowed", "uhd", "-windowed -krqlv=uhd"},
+		{"空参数时追加", "", "sd", "-krqlv=sd"},
+		{"大小写不敏感", "-KRQLV=HD", "sd", "-krqlv=sd"},
+		{"非法档位忽略", "-krqlv=hd", "4k", "-krqlv=hd"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			svc, cfg, _ := newTestServices(t)
+			cfg.LaunchArgs = tt.before
+			svc.Wuwa.SetKrqlv(tt.level)
+			if cfg.LaunchArgs != tt.want {
+				t.Fatalf("LaunchArgs = %q, want %q", cfg.LaunchArgs, tt.want)
+			}
+		})
+	}
+}
+
+// TestWuwaKrqlvParsing 从参数串解析当前档位
+func TestWuwaKrqlvParsing(t *testing.T) {
+	tests := []struct {
+		args string
+		want string
+	}{
+		{"-krqlv=hd", "hd"},
+		{"-windowed -krqlv=UHD", "uhd"},
+		{`-krqlv="sd"`, "sd"},
+		{"-windowed", DefaultKrqlv},
+		{"", DefaultKrqlv},
+		{"-krqlv=custom", "custom"}, // 非法值原样返回, 不擅自改写用户配置
+	}
+	for _, tt := range tests {
+		svc, cfg, _ := newTestServices(t)
+		cfg.LaunchArgs = tt.args
+		if got := svc.Wuwa.Krqlv(); got != tt.want {
+			t.Errorf("Krqlv(%q) = %q, want %q", tt.args, got, tt.want)
+		}
+	}
+}
+
+// TestWuwaLaunchArgsPersist 界面同步进来的启动参数随配置一起保存
+func TestWuwaLaunchArgsPersist(t *testing.T) {
+	svc, _, store := newTestServices(t)
+	svc.Wuwa.SetLaunchArgs("-krqlv=uhd -windowed")
+	svc.Wuwa.SetKrqlv("sd")
+	if err := svc.Save(); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+
+	reloaded, err := store.Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	restored := New(store, reloaded)
+	if got, want := restored.Wuwa.LaunchArgs(), "-krqlv=sd -windowed"; got != want {
+		t.Fatalf("LaunchArgs() = %q, want %q", got, want)
 	}
 }

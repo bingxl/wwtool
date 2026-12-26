@@ -28,6 +28,8 @@ type Services struct {
 
 	// Wuwa 鸣潮: 多安装目录管理, 官服/b服切换, 抽卡链接
 	Wuwa *Wuwa
+	// Gacha 鸣潮抽卡记录: 获取, 存储, 账号切换与分析
+	Gacha *Gacha
 	// Genshin 原神: 游戏文件与服务器切换
 	Genshin *Genshin
 	// Kujiequ 库街区: token 管理, 签到, 小组件
@@ -38,10 +40,12 @@ type Services struct {
 
 // New 基于已加载的配置创建服务集合
 func New(store *model.Store, cfg *model.Config) *Services {
+	wuwa := newWuwa(cfg)
 	return &Services{
 		store:   store,
 		cfg:     cfg,
-		Wuwa:    newWuwa(cfg),
+		Wuwa:    wuwa,
+		Gacha:   newGacha(store, cfg, wuwa),
 		Genshin: newGenshin(cfg),
 		Kujiequ: newKujiequ(cfg),
 		Tools:   newTools(cfg),
@@ -53,6 +57,7 @@ func New(store *model.Store, cfg *model.Config) *Services {
 // 各子服务先把运行时状态同步回 Config, 再统一写盘
 func (s *Services) Save() error {
 	s.Wuwa.syncConfig()
+	s.Gacha.syncConfig()
 	slog.Debug("保存配置")
 	return s.store.Save(s.cfg)
 }

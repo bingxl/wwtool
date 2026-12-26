@@ -1,25 +1,19 @@
 version: '3'
 
-# wuwa 已合并进根模块, 所有路径相对仓库根目录（由根 taskfile 以 wuwa: 前缀引入）
+# 命令行工具与根模块共用一个 Go module；产物统一落在 build/
 vars:
   ENTRY: ./cmd/signin
   OUTPUT_FILE: ./build/kurobbsautosignin
 
-  # deploy 上传的服务器名：scp 能识别的域名/ip/ssh host 名，需提前配好 ssh
-  DEPLOY_SERVER: "bingxl"
-
   # golang 编译时默认的值
   GOOS: "{{OS}}"
   GOARCH: "{{ARCH}}"
-  EXE_EXT: "{{exeExt}}" # 默认当前平台的二进制扩展名
-
-# dotenv 由根 taskfile 声明（Task 不允许被 include 的 taskfile 自带 dotenv）
+  EXE_EXT: "{{exeExt}}"
 
 tasks:
   build:
-    desc: golang build，默认当前平台
+    desc: 构建当前平台的库街区命令行工具到 build/
     env:
-      # 用 env 而不是 cmd 前缀，避免依赖 sh 的 VAR=value 语法（Windows 默认走 cmd）
       GOOS: "{{.GOOS}}"
       GOARCH: "{{.GOARCH}}"
     cmds:
@@ -27,7 +21,7 @@ tasks:
       - go build -ldflags="-s -w" -o {{.OUTPUT_FILE}}{{.EXE_EXT}} {{.ENTRY}}
 
   build:linux:
-    desc: 打包为linux应用
+    desc: 交叉编译为 Linux 版本
     cmds:
       - task: build
         vars:
@@ -36,16 +30,10 @@ tasks:
           EXE_EXT: ""
 
   build:windows:
-    desc: 打包为Windows应用
+    desc: 交叉编译为 Windows 版本
     cmds:
       - task: build
         vars:
           GOARCH: amd64
           GOOS: windows
           EXE_EXT: ".exe"
-
-  deploy:
-    desc: 打包为Linux应用后使用scp 上传到服务器
-    deps: [build:linux]
-    cmds:
-      - scp {{.OUTPUT_FILE}} {{.DEPLOY_SERVER}}:~/qqbot/

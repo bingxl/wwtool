@@ -1,7 +1,6 @@
 package service
 
 import (
-	"fmt"
 	"path/filepath"
 	"slices"
 
@@ -34,6 +33,14 @@ func NameOfTool(path string) string {
 	return filepath.Base(path)
 }
 
+// Path 返回指定名称对应的完整路径, 不存在返回空串
+func (t *Tools) Path(name string) string {
+	if i := t.IndexOf(name); i >= 0 {
+		return t.cfg.ThirdTools[i]
+	}
+	return ""
+}
+
 // Add 添加可执行文件路径, 已存在则忽略
 func (t *Tools) Add(path string) {
 	if slices.Contains(t.cfg.ThirdTools, path) {
@@ -46,7 +53,7 @@ func (t *Tools) Add(path string) {
 func (t *Tools) Remove(name string) error {
 	i := t.IndexOf(name)
 	if i < 0 {
-		return fmt.Errorf("未找到工具: %s", name)
+		return ErrToolNotFound
 	}
 	t.cfg.ThirdTools = slices.Delete(t.cfg.ThirdTools, i, i+1)
 	return nil
@@ -64,7 +71,7 @@ func (t *Tools) IndexOf(name string) int {
 func (t *Tools) Run(name string) error {
 	i := t.IndexOf(name)
 	if i < 0 {
-		return fmt.Errorf("未找到工具: %s", name)
+		return ErrToolNotFound
 	}
 	return sysutil.RunExe(t.cfg.ThirdTools[i], true)
 }

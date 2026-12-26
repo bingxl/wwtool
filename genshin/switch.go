@@ -18,6 +18,12 @@ const (
 	ServerBilibili byte = 'b' // B服
 )
 
+// 领域错误哨兵
+var (
+	// ErrUnsupportedServer 不支持的服务器标识
+	ErrUnsupportedServer = errors.New("unsupported genshin server")
+)
+
 // serverConfig 某个服务器在 config.ini 中的取值
 type serverConfig struct {
 	channel    string
@@ -36,11 +42,11 @@ var serverConfigs = map[byte]serverConfig{
 // gameFile 为游戏可执行文件完整路径, server 取 ServerOfficial / ServerBilibili
 func SwitchServer(gameFile string, server byte) error {
 	if gameFile == "" {
-		return errors.New("未设置原神游戏文件路径")
+		return errors.New("原神游戏文件路径为空")
 	}
 	cfg, ok := serverConfigs[server]
 	if !ok {
-		return fmt.Errorf("不支持的服务器: %c", server)
+		return fmt.Errorf("%w: %c", ErrUnsupportedServer, server)
 	}
 
 	configPath := filepath.Join(filepath.Dir(gameFile), "config.ini")

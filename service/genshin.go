@@ -1,6 +1,8 @@
 package service
 
 import (
+	"errors"
+
 	"wwtool/genshin"
 	"wwtool/model"
 	"wwtool/sysutil"
@@ -59,12 +61,18 @@ func (g *Genshin) Servers() []ServerOption {
 // SwitchServer 切换原神服务器, 修改游戏目录下的 config.ini
 //
 // server 取 Servers() 返回的 ServerOption.Value;
-// 未选择游戏文件时返回 ErrGenshinPathNotSet
+// 未选择游戏文件时返回 ErrGenshinPathNotSet, 非法服务器返回 ErrUnsupportedServer
 func (g *Genshin) SwitchServer(server byte) error {
 	if g.path == "" {
 		return ErrGenshinPathNotSet
 	}
-	return genshin.SwitchServer(g.path, server)
+	if err := genshin.SwitchServer(g.path, server); err != nil {
+		if errors.Is(err, genshin.ErrUnsupportedServer) {
+			return ErrUnsupportedServer
+		}
+		return err
+	}
+	return nil
 }
 
 // Run 启动原神

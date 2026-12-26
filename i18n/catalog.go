@@ -39,222 +39,357 @@ func init() {
 }
 
 var messageKeyToIndex = map[string]int{
+	"4☆已垫":    36,
+	"4☆统计":    39,
+	"5☆UP平均":  37,
+	"5☆UP数量":  32,
+	"5☆不歪率":   31,
+	"5☆已垫":    35,
+	"5☆平均":    29,
+	"5☆最多/最少": 40,
+	"5☆统计":    38,
 	"B服":      1,
-	"B服官服切换":  16,
-	"devcode": 78,
-	"下拉框中选择正确的游戏目录后点击启动": 15,
-	"之后的切换只需要点击对应的服就可以":  18,
-	"关闭":            57,
-	"切换到 %s 失败, %s": 74,
-	"切换到%s":         61,
-	"切换失败":          11,
-	"切换成功":          65,
-	"切换服务器会修改游戏目录下的 config.ini":                 62,
-	"则点击`添加游戏目录`后选择游戏目录添加（注: 游戏本体的目录，不是启动器的目录）": 14,
-	"删除":     27,
-	"删除失败":   43,
-	"别名":     23,
-	"加载中...": 83,
-	"原神":     52,
-	"原神游戏设置": 60,
-	"可执行文件":  59,
-	"启动":     29,
-	"启动失败":   36,
-	"启动游戏":   12,
-	"启动游戏，游戏里打开抽卡记录后点击`获取抽卡链接`， 获取成功后会自动复制到剪切板里": 20,
-	"多服":            4,
-	"多服(支持官服/b服切换)": 68,
-	"如果游戏不是安装在默认目录上`C:/Program Files/Wuthering Waves/Wuthering Waves Game`": 13,
-	"官服":         0,
-	"官服/b服切换":    30,
-	"小组件":        82,
-	"工具":         54,
-	"已切换到%s服务器":  66,
-	"已发送启动命令":    97,
-	"已发送运行指令":    63,
-	"已签到":        90,
-	"帮助":         2,
-	"库街区":        53,
-	"当前游戏不支持多个服": 38,
-	"成功切换到":      37,
-	"成功获取到抽卡链接后会自动复制到剪切板": 32,
-	"抽卡链接":   71,
-	"抽卡链接获取": 19,
-	"提示":     33,
-	"新手唤取":   48,
-	"新手自选唤取": 49,
-	"新手自选唤取（感恩定向唤取）": 50,
-	"服务器切换":    8,
-	"未签到":      89,
-	"未获取到签到结果": 87,
-	"未获取到链接，请先在游戏里打开抽卡记录": 40,
-	"未配置服务器":     70,
-	"未配置软链接目标目录": 39,
-	"查看":         28,
-	"武器常驻唤取":     47,
-	"武器新旅唤取":     99,
-	"武器活动唤取":     45,
-	"注: 游戏本体的目录, 不是启动器的目录": 69,
-	"添加":          79,
-	"添加Token":     76,
-	"添加可执行文件":     92,
-	"添加游戏":        26,
-	"添加游戏目录":      22,
-	"游戏信息":        56,
-	"游戏别名, 如: 国服": 67,
-	"点击右侧按钮选择可执行文件":     93,
-	"点击右侧按钮选择游戏目录":      24,
-	"点击获取抽卡链接":          31,
-	"点击选择原神游戏本体文件":      5,
-	"目录":                3,
-	"确定":                55,
-	"程序已启动":             35,
-	"第三方工具":             91,
-	"签到":                80,
-	"签到失败":              42,
-	"签到结果":              88,
-	"获取小组件":             81,
-	"角色常驻唤取":            46,
-	"角色新旅唤取":            98,
-	"角色活动唤取":            44,
-	"请先选择一个token":       86,
-	"请先选择一个工具":          96,
-	"请先选择一个目录":          34,
-	"请先选择原神游戏文件":        10,
-	"请输入token":          85,
-	"请输入别名":             72,
-	"请选择可执行文件":          95,
-	"请选择游戏目录":           73,
-	"输入token":           77,
-	"运行原神游戏":            7,
-	"运行原神游戏失败: ":        64,
-	"运行失败":              9,
-	"选择 token 后点击获取小组件": 84,
-	"选择token":           75,
-	"选择与操作游戏":           21,
-	"选择原神游戏本体文件":        6,
-	"选择可执行文件":           94,
-	"选择游戏目录":            25,
-	"选择目录":              58,
-	"链接已复制到剪切板":         41,
-	"首次运行时点击切换到官服，运行官方启动器，修复游戏；修复完成后点击切换到bilibili服，运行b服启动器，修复游戏": 17,
-	"鸣潮": 51,
+	"B服官服切换":  60,
+	"`复制链接`可单独复制抽卡链接，成功后自动复制到剪切板": 64,
+	"devcode": 142,
+	"下拉框中选择正确的游戏目录后点击启动": 59,
+	"之后的切换只需要点击对应的服就可以":  62,
+	"五星":                      28,
+	"五星出货明细":                  42,
+	"五星时间线":                   33,
+	"使用帮助":                    53,
+	"例如: -krqlv=hd -windowed": 131,
+	"保存配置失败":                  105,
+	"关闭":                      112,
+	"关闭失败":                    138,
+	"关闭进程":                    126,
+	"出货明细":                    41,
+	"切换到 %s 失败, %s":           139,
+	"切换到%s":                   116,
+	"切换失败":                    52,
+	"切换成功":                    120,
+	"切换服务器会修改游戏目录下的 config.ini":                 117,
+	"则点击`添加游戏目录`后选择游戏目录添加（注: 游戏本体的目录，不是启动器的目录）": 58,
+	"删除":     71,
+	"删除失败":   90,
+	"别名":     75,
+	"刷新":     10,
+	"加载中...": 145,
+	"卡池保底":   18,
+	"原神":     108,
+	"原神游戏设置": 115,
+	"参数":     130,
+	"可执行文件":  114,
+	"可选值: sd 流畅 / hd 高清(默认) / uhd 极致; 与已下载的资源包不一致时游戏会重新下载对应资源": 124,
+	"启动":   72,
+	"启动参数": 122,
+	"启动失败": 82,
+	"启动游戏": 56,
+	"启动游戏并在游戏内打开抽卡历史，再在`抽卡分析`页点击`获取/更新`，会从`鸣潮`页当前选中的服务器目录读取抽卡链接并拉取全部卡池记录": 63,
+	"启动游戏并打开抽卡历史后, 可在「抽卡分析」页获取/更新记录":                                      80,
+	"四星":     30,
+	"四星出货明细": 43,
+	"在`抽卡分析`页可切换账号查看各卡池的保底进度、五星明细与不歪率":                 65,
+	"在`鸣潮`页的`启动参数`里可直接编辑整串参数, 也可以用下拉框切换档位, 退出程序时会自动保存": 125,
+	"复制链接":          11,
+	"多服":            6,
+	"多服(支持官服/b服切换)": 129,
+	"如果游戏不是安装在默认目录上`C:/Program Files/Wuthering Waves/Wuthering Waves Game`": 57,
+	"官服":           0,
+	"官服/b服切换":      73,
+	"小组件":          144,
+	"尚未添加工具":       89,
+	"展开全部":         55,
+	"工具":           110,
+	"已关闭游戏进程":      136,
+	"已切换到%s服务器":    121,
+	"已发送启动命令":      162,
+	"已发送运行指令":      118,
+	"已签到":          154,
+	"帮助":           4,
+	"常驻":           45,
+	"库街区":          109,
+	"库街区账号":        86,
+	"当前没有运行中的游戏进程": 137,
+	"当前游戏不支持多个服":   84,
+	"当前游戏服务器":      14,
+	"当前账号的抽卡记录不存在": 24,
+	"忽视首个五星":       13,
+	"总抽数":          26,
+	"总览":           25,
+	"成功切换到":        83,
+	"抽":            34,
+	"抽卡分析":         3,
+	"抽卡数据保存在配置文件同目录下的 data/账号ID/ 下，刷新功能需在链接有效期内使用，过期后请重新获取": 66,
+	"抽卡记录已更新": 19,
+	"提示":      2,
+	"收起全部":    54,
+	"数据目录":    15,
+	"新手唤取":    95,
+	"新手自选唤取":  96,
+	"新手自选唤取（感恩定向唤取）": 97,
+	"新版启动器按资源档位分包, -krqlv 需与本机已下载的资源包一致, 否则会重新下载资源":      79,
+	"新版启动器按资源档位分包, 不经过启动器直接打开游戏本体时, 需要用 -krqlv 指定已下载的档位": 123,
+	"星声": 27,
+	"暂无抽卡记录，请先点击「获取/更新」": 17,
+	"暂无抽卡账号，请先点击「获取/更新」": 23,
+	"暂无账号":     8,
+	"服务器切换":    49,
+	"未找到该工具":   161,
+	"未签到":      153,
+	"未获取到签到结果": 151,
+	"未获取到链接，请先在游戏里打开抽卡记录": 22,
+	"未运行":         69,
+	"未选择游戏服务器":    7,
+	"未配置软链接目标目录":  85,
+	"极致 (uhd)":    104,
+	"查看":          70,
+	"正在获取抽卡记录...": 16,
+	"武器常驻唤取":      94,
+	"武器忆旅唤取":      101,
+	"武器新旅唤取":      164,
+	"武器活动唤取":      92,
+	"武器联动唤取":      99,
+	"注: 游戏本体的目录, 不是启动器的目录": 127,
+	"流畅 (sd)":     102,
+	"添加":          143,
+	"添加Token":     140,
+	"添加可执行文件":     156,
+	"添加游戏":        78,
+	"添加游戏目录":      74,
+	"添加游戏目录失败":    135,
+	"游戏信息":        111,
+	"游戏别名, 如: 国服": 128,
+	"游戏启动":        67,
+	"点击右侧按钮选择可执行文件": 157,
+	"点击右侧按钮选择游戏目录":  76,
+	"点击选择原神游戏本体文件":  46,
+	"目录":            5,
+	"确定":            106,
+	"程序已启动":         81,
+	"第三方工具":         155,
+	"签到":            147,
+	"签到失败":          87,
+	"签到结果":          152,
+	"获取/更新":         9,
+	"获取小组件":         148,
+	"获取抽卡记录前需先启动游戏并在游戏内打开抽卡历史; 参数取自上方选中的服务器目录": 12,
+	"角色常驻唤取":            93,
+	"角色忆旅唤取":            100,
+	"角色新旅唤取":            163,
+	"角色活动唤取":            91,
+	"角色联动唤取":            98,
+	"请先选择一个token":       150,
+	"请先选择一个工具":          160,
+	"请先选择一个目录":          21,
+	"请先选择原神游戏文件":        51,
+	"请输入token":          149,
+	"请输入别名":             133,
+	"请选择可执行文件":          159,
+	"请选择游戏目录":           134,
+	"资源档位 (-krqlv)":     132,
+	"输入token":           141,
+	"达成":                88,
+	"运行中":               68,
+	"运行原神游戏":            48,
+	"运行原神游戏失败: ":        119,
+	"运行失败":              50,
+	"选择 token 后点击获取小组件": 146,
+	"选择原神游戏本体文件":        47,
+	"选择可执行文件":           158,
+	"选择游戏目录":            77,
+	"选择目录":              113,
+	"链接已复制到剪切板":         20,
+	"限定":                44,
+	"首次运行时点击切换到官服，运行官方启动器，修复游戏；修复完成后点击切换到bilibili服，运行b服启动器，修复游戏": 61,
+	"高清 (hd)": 103,
+	"鸣潮":      107,
 }
 
-var enIndex = []uint32{ // 101 elements
+var enIndex = []uint32{ // 166 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000010, 0x00000020, 0x00000025,
-	0x0000002a, 0x00000037, 0x0000005a, 0x0000007d,
-	0x0000008c, 0x0000009a, 0x000000a8, 0x000000cb,
-	0x000000dc, 0x000000e5, 0x0000014e, 0x000001c3,
-	0x000001e9, 0x00000215, 0x000002ff, 0x00000347,
-	0x00000356, 0x000003bd, 0x000003d5, 0x000003e3,
-	0x000003e9, 0x00000414, 0x00000425, 0x0000042e,
-	0x00000435, 0x0000043a, 0x0000043e, 0x0000045e,
+	0x00000034, 0x00000039, 0x0000003e, 0x0000004b,
+	0x00000063, 0x0000006e, 0x0000007d, 0x00000085,
+	0x0000008f, 0x000000f8, 0x0000010c, 0x00000120,
+	0x0000012f, 0x00000149, 0x0000017c, 0x00000188,
+	0x0000019e, 0x000001b7, 0x000001d2, 0x00000211,
+	0x00000244, 0x00000266, 0x0000026f, 0x0000027b,
+	0x00000283, 0x0000028a, 0x00000296, 0x0000029d,
 	// Entry 20 - 3F
-	0x00000476, 0x000004d4, 0x000004d9, 0x000004f4,
-	0x00000504, 0x00000515, 0x00000528, 0x00000554,
-	0x0000057f, 0x000005be, 0x000005d7, 0x000005e6,
-	0x000005f7, 0x00000612, 0x0000062a, 0x00000645,
-	0x0000065d, 0x0000066e, 0x00000688, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
+	0x000002ac, 0x000002bc, 0x000002cc, 0x000002d2,
+	0x000002e0, 0x000002ee, 0x000002fc, 0x00000309,
+	0x00000316, 0x00000327, 0x00000334, 0x00000348,
+	0x0000035c, 0x00000365, 0x0000036e, 0x00000391,
+	0x000003b4, 0x000003c3, 0x000003d1, 0x000003df,
+	0x00000402, 0x00000413, 0x00000418, 0x00000425,
+	0x00000430, 0x00000439, 0x000004a2, 0x00000517,
+	0x0000053d, 0x00000569, 0x00000653, 0x0000069b,
 	// Entry 40 - 5F
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
+	0x00000741, 0x00000777, 0x000007d0, 0x0000084b,
+	0x00000852, 0x0000085a, 0x00000866, 0x0000086b,
+	0x00000872, 0x00000876, 0x00000896, 0x000008a4,
+	0x000008aa, 0x000008d5, 0x000008e6, 0x000008ef,
+	0x00000968, 0x000009be, 0x000009ce, 0x000009df,
+	0x000009f2, 0x00000a1e, 0x00000a49, 0x00000a59,
+	0x00000a68, 0x00000a72, 0x00000a81, 0x00000a92,
+	0x00000aad, 0x00000ac5, 0x00000ae0, 0x00000af8,
 	// Entry 60 - 7F
-	0x000006bf, 0x000006bf, 0x000006bf, 0x000006bf,
-	0x000006bf,
-} // Size: 428 bytes
+	0x00000b09, 0x00000b23, 0x00000b5a, 0x00000b73,
+	0x00000b89, 0x00000ba4, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	// Entry 80 - 9F
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	// Entry A0 - BF
+	0x00000bbc, 0x00000bbc, 0x00000bbc, 0x00000bbc,
+	0x00000bbc, 0x00000bbc,
+} // Size: 688 bytes
 
-const enData string = "" + // Size: 1727 bytes
-	"\x02Official server\x02Bilibili server\x02help\x02path\x02Multi-server" +
-	"\x02Select the Genshin game executable\x02Select the Genshin game execut" +
-	"able\x02Launch Genshin\x02Server switch\x02Failed to run\x02Select the G" +
-	"enshin game file first\x02Failed to switch\x02run game\x02If the game is" +
-	" not installed in the default path `C:/Program Files/Wuthering Waves/Wut" +
-	"hering Waves Game`\x02Then click `Add Game Path` and select the game pat" +
-	"h to add (Note: the path to the game executable, not the launcher)\x02se" +
-	"lect target game and then click run\x02change server between bilibili an" +
-	"d official\x02When running for the first time, click to switch to the of" +
-	"ficial server, run the official launcher to repair the game; after the r" +
-	"epair is complete, click to switch to the Bilibili server, run the Bilib" +
-	"ili launcher to repair the game\x02Subsequent switching only requires cl" +
-	"icking on the corresponding server\x02get gacha link\x02open gacha histo" +
-	"ry in game, and then click 'get gacha link', will set clipboard automate" +
-	"d when success\x02Select and operate game\x02add game path\x02alias\x02C" +
-	"lick the right button to select game path\x02select game path\x02add gam" +
-	"e\x02remove\x02view\x02run\x02official/bilibili server change\x02Click t" +
-	"o get gacha link\x02After successfully obtaining the gacha link, it will" +
-	" be automatically copied to the clipboard\x02info\x02Please select a pat" +
-	"h first\x02Program started\x02Failed to launch\x02success changed to\x02" +
-	"This game does not support multiple servers\x02Symlink target directory " +
-	"is not configured\x02Link not obtained, please open gacha history in the" +
-	" game first\x02Link copied to clipboard\x02Sign-in failed\x02Failed to d" +
-	"elete\x02Featured Resonator Convene\x02Featured Weapon Convene\x02Standa" +
-	"rd Resonator Convene\x02Standard Weapon Convene\x02Beginner Convene\x02B" +
-	"eginner's Choice Convene\x02Beginner's Choice Convene（Giveback Custom Co" +
-	"nvene）"
+const enData string = "" + // Size: 3004 bytes
+	"\x02Official server\x02Bilibili server\x02info\x02Gacha Analysis\x02help" +
+	"\x02path\x02Multi-server\x02No Game Server Selected\x02No Account\x02Fet" +
+	"ch / Update\x02Refresh\x02Copy Link\x02Launch the game and open Convene " +
+	"History first; parameters come from the selected server directory above" +
+	"\x02Ignore First 5-star\x02Current Game Server\x02Data Directory\x02Fetc" +
+	"hing gacha records...\x02No gacha records yet, click \x22Fetch / Update" +
+	"\x22 first\x02Banner Pity\x02Gacha records updated\x02Link copied to cli" +
+	"pboard\x02Please select a path first\x02Link not obtained, please open g" +
+	"acha history in the game first\x02No gacha account yet, click \x22Fetch " +
+	"/ Update\x22 first\x02No gacha records for this account\x02Overview\x02T" +
+	"otal Pulls\x02Astrite\x025-star\x025-star Avg.\x024-star\x0250/50 Win Ra" +
+	"te\x025-star Featured\x025-star Timeline\x02pulls\x02Pity (5-star)\x02Pi" +
+	"ty (4-star)\x02Featured Avg.\x025-star Count\x024-star Count\x025-star M" +
+	"ax / Min\x02Pull Details\x025-star Pull Details\x024-star Pull Details" +
+	"\x02Featured\x02Standard\x02Select the Genshin game executable\x02Select" +
+	" the Genshin game executable\x02Launch Genshin\x02Server switch\x02Faile" +
+	"d to run\x02Select the Genshin game file first\x02Failed to switch\x02He" +
+	"lp\x02Collapse All\x02Expand All\x02run game\x02If the game is not insta" +
+	"lled in the default path `C:/Program Files/Wuthering Waves/Wuthering Wav" +
+	"es Game`\x02Then click `Add Game Path` and select the game path to add (" +
+	"Note: the path to the game executable, not the launcher)\x02select targe" +
+	"t game and then click run\x02change server between bilibili and official" +
+	"\x02When running for the first time, click to switch to the official ser" +
+	"ver, run the official launcher to repair the game; after the repair is c" +
+	"omplete, click to switch to the Bilibili server, run the Bilibili launch" +
+	"er to repair the game\x02Subsequent switching only requires clicking on " +
+	"the corresponding server\x02Launch the game and open Convene History, th" +
+	"en click Fetch / Update in Gacha Analysis; the link is read from the ser" +
+	"ver directory selected on the Wuthering Waves tab\x02Copy Link copies on" +
+	"ly the gacha link to the clipboard\x02Switch accounts in Gacha Analysis " +
+	"to view banner pity, 5-star details and 50/50 win rate\x02Gacha data is " +
+	"saved under data/<playerID>/ next to the config; Refresh requires a vali" +
+	"d link, otherwise use Fetch / Update\x02Launch\x02Running\x02Not Running" +
+	"\x02view\x02remove\x02run\x02official/bilibili server change\x02add game" +
+	" path\x02alias\x02Click the right button to select game path\x02select g" +
+	"ame path\x02add game\x02The launcher splits resources by quality level; " +
+	"-krqlv must match the downloaded pack or resources will be re-downloaded" +
+	"\x02Launch the game and open Convene History, then fetch/update records " +
+	"in Gacha Analysis\x02Program started\x02Failed to launch\x02success chan" +
+	"ged to\x02This game does not support multiple servers\x02Symlink target " +
+	"directory is not configured\x02Kujiequ Account\x02Sign-in failed\x02Comp" +
+	"leted\x02No tools added\x02Failed to delete\x02Featured Resonator Conven" +
+	"e\x02Featured Weapon Convene\x02Standard Resonator Convene\x02Standard W" +
+	"eapon Convene\x02Beginner Convene\x02Beginner's Choice Convene\x02Beginn" +
+	"er's Choice Convene（Giveback Custom Convene）\x02Character Collab Convene" +
+	"\x02Weapon Collab Convene\x02Character Memories Convene\x02Weapon Memori" +
+	"es Convene"
 
-var zh_HansIndex = []uint32{ // 101 elements
+var zh_HansIndex = []uint32{ // 166 elements
 	// Entry 0 - 1F
 	0x00000000, 0x00000007, 0x0000000c, 0x00000013,
-	0x0000001a, 0x00000021, 0x00000046, 0x00000065,
-	0x00000078, 0x00000088, 0x00000095, 0x000000b4,
-	0x000000c1, 0x000000ce, 0x00000130, 0x000001a4,
-	0x000001db, 0x000001ec, 0x00000289, 0x000002bd,
-	0x000002d0, 0x00000349, 0x0000035f, 0x00000372,
-	0x00000379, 0x0000039e, 0x000003b1, 0x000003be,
-	0x000003c5, 0x000003cc, 0x000003d3, 0x000003e5,
+	0x00000020, 0x00000027, 0x0000002e, 0x00000035,
+	0x0000004e, 0x0000005b, 0x00000069, 0x00000070,
+	0x0000007d, 0x000000f2, 0x00000105, 0x0000011b,
+	0x00000128, 0x00000144, 0x00000179, 0x00000186,
+	0x0000019c, 0x000001b8, 0x000001d1, 0x0000020b,
+	0x00000240, 0x00000265, 0x0000026c, 0x00000276,
+	0x0000027d, 0x00000284, 0x0000028f, 0x00000296,
 	// Entry 20 - 3F
-	0x000003fe, 0x00000438, 0x0000043f, 0x00000458,
-	0x00000468, 0x00000475, 0x00000485, 0x000004a4,
-	0x000004c3, 0x000004fd, 0x00000519, 0x00000526,
-	0x00000533, 0x00000546, 0x00000559, 0x0000056c,
-	0x0000057f, 0x0000058c, 0x0000059f, 0x000005ca,
-	0x000005d1, 0x000005d8, 0x000005e2, 0x000005e9,
-	0x000005f0, 0x000005fd, 0x00000604, 0x00000611,
-	0x00000621, 0x00000634, 0x00000643, 0x00000679,
+	0x000002a4, 0x000002b1, 0x000002c1, 0x000002c5,
+	0x000002d0, 0x000002db, 0x000002e8, 0x000002f3,
+	0x000002fe, 0x00000310, 0x0000031d, 0x00000330,
+	0x00000343, 0x0000034a, 0x00000351, 0x00000376,
+	0x00000395, 0x000003a8, 0x000003b8, 0x000003c5,
+	0x000003e4, 0x000003f1, 0x000003fe, 0x0000040b,
+	0x00000418, 0x00000425, 0x00000487, 0x000004fb,
+	0x00000532, 0x00000543, 0x000005e0, 0x00000614,
 	// Entry 40 - 5F
-	0x0000068f, 0x000006ae, 0x000006bb, 0x000006d6,
-	0x000006f0, 0x00000710, 0x00000745, 0x00000758,
-	0x00000765, 0x00000775, 0x0000078b, 0x000007a9,
-	0x000007b5, 0x000007c1, 0x000007cd, 0x000007d5,
-	0x000007dc, 0x000007e3, 0x000007f3, 0x000007fd,
-	0x0000080a, 0x00000830, 0x0000083f, 0x00000857,
-	0x00000870, 0x0000087d, 0x00000887, 0x00000891,
-	0x000008a1, 0x000008b7, 0x000008df, 0x000008f5,
+	0x000006d0, 0x0000071e, 0x0000077b, 0x00000807,
+	0x00000814, 0x0000081e, 0x00000828, 0x0000082f,
+	0x00000836, 0x0000083d, 0x0000084f, 0x00000862,
+	0x00000869, 0x0000088e, 0x000008a1, 0x000008ae,
+	0x00000920, 0x00000975, 0x00000985, 0x00000992,
+	0x000009a2, 0x000009c1, 0x000009e0, 0x000009f0,
+	0x000009fd, 0x00000a04, 0x00000a17, 0x00000a24,
+	0x00000a37, 0x00000a4a, 0x00000a5d, 0x00000a70,
 	// Entry 60 - 7F
-	0x0000090e, 0x00000927, 0x0000093d, 0x00000950,
-	0x00000963,
-} // Size: 428 bytes
+	0x00000a7d, 0x00000a90, 0x00000abb, 0x00000ace,
+	0x00000ae1, 0x00000af4, 0x00000b07, 0x00000b13,
+	0x00000b1f, 0x00000b2c, 0x00000b3f, 0x00000b46,
+	0x00000b4d, 0x00000b54, 0x00000b5e, 0x00000b65,
+	0x00000b72, 0x00000b79, 0x00000b86, 0x00000b96,
+	0x00000ba9, 0x00000bb8, 0x00000bee, 0x00000c04,
+	0x00000c23, 0x00000c30, 0x00000c4b, 0x00000c58,
+	0x00000cd7, 0x00000d54, 0x00000dd5, 0x00000de2,
+	// Entry 80 - 9F
+	0x00000e17, 0x00000e31, 0x00000e51, 0x00000e58,
+	0x00000e74, 0x00000e8a, 0x00000e9a, 0x00000eb0,
+	0x00000ec9, 0x00000edf, 0x00000f04, 0x00000f11,
+	0x00000f2f, 0x00000f3b, 0x00000f47, 0x00000f4f,
+	0x00000f56, 0x00000f60, 0x00000f6d, 0x00000f93,
+	0x00000f9a, 0x00000faa, 0x00000fb9, 0x00000fd1,
+	0x00000fea, 0x00000ff7, 0x00001001, 0x0000100b,
+	0x0000101b, 0x00001031, 0x00001059, 0x0000106f,
+	// Entry A0 - BF
+	0x00001088, 0x000010a1, 0x000010b4, 0x000010ca,
+	0x000010dd, 0x000010f0,
+} // Size: 688 bytes
 
-const zh_HansData string = "" + // Size: 2403 bytes
-	"\x02官服\x02B服\x02帮助\x02目录\x02多服\x02点击选择原神游戏本体文件\x02选择原神游戏本体文件\x02运行原神游戏" +
-	"\x02服务器切换\x02运行失败\x02请先选择原神游戏文件\x02切换失败\x02启动游戏\x02如果游戏不是安装在默认目录上`C:/Pro" +
-	"gram Files/Wuthering Waves/Wuthering Waves Game`\x02则点击`添加游戏目录`后选择游戏目录添加" +
-	"（注: 游戏本体的目录，不是启动器的目录）\x02下拉框中选择正确的游戏目录后点击启动\x02B服官服切换\x02首次运行时点击切换到官服，" +
-	"运行官方启动器，修复游戏；修复完成后点击切换到bilibili服，运行b服启动器，修复游戏\x02之后的切换只需要点击对应的服就可以\x02" +
-	"抽卡链接获取\x02启动游戏，游戏里打开抽卡记录后点击`获取抽卡链接`， 获取成功后会自动复制到剪切板里\x02选择与操作游戏\x02添加游" +
-	"戏目录\x02别名\x02点击右侧按钮选择游戏目录\x02选择游戏目录\x02添加游戏\x02删除\x02查看\x02启动\x02官服/b服" +
-	"切换\x02点击获取抽卡链接\x02成功获取到抽卡链接后会自动复制到剪切板\x02提示\x02请先选择一个目录\x02程序已启动\x02启动" +
-	"失败\x02成功切换到\x02当前游戏不支持多个服\x02未配置软链接目标目录\x02未获取到链接，请先在游戏里打开抽卡记录\x02链接已复" +
-	"制到剪切板\x02签到失败\x02删除失败\x02角色活动唤取\x02武器活动唤取\x02角色常驻唤取\x02武器常驻唤取\x02新手唤取" +
-	"\x02新手自选唤取\x02新手自选唤取（感恩定向唤取）\x02鸣潮\x02原神\x02库街区\x02工具\x02确定\x02游戏信息\x02关" +
-	"闭\x02选择目录\x02可执行文件\x02原神游戏设置\x02切换到%[1]s\x02切换服务器会修改游戏目录下的 config.ini" +
-	"\x02已发送运行指令\x04\x00\x01 \x1a\x02运行原神游戏失败:\x02切换成功\x02已切换到%[1]s服务器\x02游戏别" +
-	"名, 如: 国服\x02多服(支持官服/b服切换)\x02注: 游戏本体的目录, 不是启动器的目录\x02未配置服务器\x02抽卡链接" +
-	"\x02请输入别名\x02请选择游戏目录\x02切换到 %[1]s 失败, %[2]s\x02选择token\x02添加Token\x02输入t" +
-	"oken\x02devcode\x02添加\x02签到\x02获取小组件\x02小组件\x02加载中...\x02选择 token 后点击获取小" +
-	"组件\x02请输入token\x02请先选择一个token\x02未获取到签到结果\x02签到结果\x02未签到\x02已签到\x02第三方" +
-	"工具\x02添加可执行文件\x02点击右侧按钮选择可执行文件\x02选择可执行文件\x02请选择可执行文件\x02请先选择一个工具\x02已" +
-	"发送启动命令\x02角色新旅唤取\x02武器新旅唤取"
+const zh_HansData string = "" + // Size: 4336 bytes
+	"\x02官服\x02B服\x02提示\x02抽卡分析\x02帮助\x02目录\x02多服\x02未选择游戏服务器\x02暂无账号\x02获取/更" +
+	"新\x02刷新\x02复制链接\x02获取抽卡记录前需先启动游戏并在游戏内打开抽卡历史; 参数取自上方选中的服务器目录\x02忽视首个五星" +
+	"\x02当前游戏服务器\x02数据目录\x02正在获取抽卡记录...\x02暂无抽卡记录，请先点击「获取/更新」\x02卡池保底\x02抽卡记录" +
+	"已更新\x02链接已复制到剪切板\x02请先选择一个目录\x02未获取到链接，请先在游戏里打开抽卡记录\x02暂无抽卡账号，请先点击「获取/" +
+	"更新」\x02当前账号的抽卡记录不存在\x02总览\x02总抽数\x02星声\x02五星\x025☆平均\x02四星\x025☆不歪率" +
+	"\x025☆UP数量\x02五星时间线\x02抽\x025☆已垫\x024☆已垫\x025☆UP平均\x025☆统计\x024☆统计\x025☆" +
+	"最多/最少\x02出货明细\x02五星出货明细\x02四星出货明细\x02限定\x02常驻\x02点击选择原神游戏本体文件\x02选择原神游" +
+	"戏本体文件\x02运行原神游戏\x02服务器切换\x02运行失败\x02请先选择原神游戏文件\x02切换失败\x02使用帮助\x02收起全部" +
+	"\x02展开全部\x02启动游戏\x02如果游戏不是安装在默认目录上`C:/Program Files/Wuthering Waves/Wuth" +
+	"ering Waves Game`\x02则点击`添加游戏目录`后选择游戏目录添加（注: 游戏本体的目录，不是启动器的目录）\x02下拉框中选择" +
+	"正确的游戏目录后点击启动\x02B服官服切换\x02首次运行时点击切换到官服，运行官方启动器，修复游戏；修复完成后点击切换到bilibili" +
+	"服，运行b服启动器，修复游戏\x02之后的切换只需要点击对应的服就可以\x02启动游戏并在游戏内打开抽卡历史，再在`抽卡分析`页点击`获取/" +
+	"更新`，会从`鸣潮`页当前选中的服务器目录读取抽卡链接并拉取全部卡池记录\x02`复制链接`可单独复制抽卡链接，成功后自动复制到剪切板" +
+	"\x02在`抽卡分析`页可切换账号查看各卡池的保底进度、五星明细与不歪率\x02抽卡数据保存在配置文件同目录下的 data/账号ID/ 下，刷新" +
+	"功能需在链接有效期内使用，过期后请重新获取\x02游戏启动\x02运行中\x02未运行\x02查看\x02删除\x02启动\x02官服/b服" +
+	"切换\x02添加游戏目录\x02别名\x02点击右侧按钮选择游戏目录\x02选择游戏目录\x02添加游戏\x02新版启动器按资源档位分包, " +
+	"-krqlv 需与本机已下载的资源包一致, 否则会重新下载资源\x02启动游戏并打开抽卡历史后, 可在「抽卡分析」页获取/更新记录\x02程序已" +
+	"启动\x02启动失败\x02成功切换到\x02当前游戏不支持多个服\x02未配置软链接目标目录\x02库街区账号\x02签到失败\x02达成" +
+	"\x02尚未添加工具\x02删除失败\x02角色活动唤取\x02武器活动唤取\x02角色常驻唤取\x02武器常驻唤取\x02新手唤取\x02新手" +
+	"自选唤取\x02新手自选唤取（感恩定向唤取）\x02角色联动唤取\x02武器联动唤取\x02角色忆旅唤取\x02武器忆旅唤取\x02流畅 (" +
+	"sd)\x02高清 (hd)\x02极致 (uhd)\x02保存配置失败\x02确定\x02鸣潮\x02原神\x02库街区\x02工具\x02游" +
+	"戏信息\x02关闭\x02选择目录\x02可执行文件\x02原神游戏设置\x02切换到%[1]s\x02切换服务器会修改游戏目录下的 con" +
+	"fig.ini\x02已发送运行指令\x04\x00\x01 \x1a\x02运行原神游戏失败:\x02切换成功\x02已切换到%[1]s服务器" +
+	"\x02启动参数\x02新版启动器按资源档位分包, 不经过启动器直接打开游戏本体时, 需要用 -krqlv 指定已下载的档位\x02可选值: s" +
+	"d 流畅 / hd 高清(默认) / uhd 极致; 与已下载的资源包不一致时游戏会重新下载对应资源\x02在`鸣潮`页的`启动参数`里可直接编" +
+	"辑整串参数, 也可以用下拉框切换档位, 退出程序时会自动保存\x02关闭进程\x02注: 游戏本体的目录, 不是启动器的目录\x02游戏别名" +
+	", 如: 国服\x02多服(支持官服/b服切换)\x02参数\x02例如: -krqlv=hd -windowed\x02资源档位 (-krql" +
+	"v)\x02请输入别名\x02请选择游戏目录\x02添加游戏目录失败\x02已关闭游戏进程\x02当前没有运行中的游戏进程\x02关闭失败" +
+	"\x02切换到 %[1]s 失败, %[2]s\x02添加Token\x02输入token\x02devcode\x02添加\x02小组件" +
+	"\x02加载中...\x02选择 token 后点击获取小组件\x02签到\x02获取小组件\x02请输入token\x02请先选择一个toke" +
+	"n\x02未获取到签到结果\x02签到结果\x02未签到\x02已签到\x02第三方工具\x02添加可执行文件\x02点击右侧按钮选择可执行文件" +
+	"\x02选择可执行文件\x02请选择可执行文件\x02请先选择一个工具\x02未找到该工具\x02已发送启动命令\x02角色新旅唤取\x02武器" +
+	"新旅唤取"
 
-	// Total table size 4986 bytes (4KiB); checksum: AB37A2B5
+	// Total table size 8716 bytes (8KiB); checksum: 231C587A

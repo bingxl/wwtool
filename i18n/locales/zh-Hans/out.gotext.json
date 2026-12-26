@@ -16,9 +16,58 @@
             "fuzzy": true
         },
         {
+            "id": "流畅 (sd)",
+            "message": "流畅 (sd)",
+            "translation": "流畅 (sd)",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "高清 (hd)",
+            "message": "高清 (hd)",
+            "translation": "高清 (hd)",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "极致 (uhd)",
+            "message": "极致 (uhd)",
+            "translation": "极致 (uhd)",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "提示",
+            "message": "提示",
+            "translation": "提示",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "保存配置失败",
+            "message": "保存配置失败",
+            "translation": "保存配置失败",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "确定",
+            "message": "确定",
+            "translation": "确定",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
             "id": "鸣潮",
             "message": "鸣潮",
             "translation": "鸣潮",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "抽卡分析",
+            "message": "抽卡分析",
+            "translation": "抽卡分析",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -47,13 +96,6 @@
             "id": "帮助",
             "message": "帮助",
             "translation": "帮助",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "确定",
-            "message": "确定",
-            "translation": "确定",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -96,6 +138,279 @@
             "id": "可执行文件",
             "message": "可执行文件",
             "translation": "可执行文件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "未选择游戏服务器",
+            "message": "未选择游戏服务器",
+            "translation": "未选择游戏服务器",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "暂无账号",
+            "message": "暂无账号",
+            "translation": "暂无账号",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "获取/更新",
+            "message": "获取/更新",
+            "translation": "获取/更新",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "刷新",
+            "message": "刷新",
+            "translation": "刷新",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "复制链接",
+            "message": "复制链接",
+            "translation": "复制链接",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "获取抽卡记录前需先启动游戏并在游戏内打开抽卡历史; 参数取自上方选中的服务器目录",
+            "message": "获取抽卡记录前需先启动游戏并在游戏内打开抽卡历史; 参数取自上方选中的服务器目录",
+            "translation": "获取抽卡记录前需先启动游戏并在游戏内打开抽卡历史; 参数取自上方选中的服务器目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "忽视首个五星",
+            "message": "忽视首个五星",
+            "translation": "忽视首个五星",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "当前游戏服务器",
+            "message": "当前游戏服务器",
+            "translation": "当前游戏服务器",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "数据目录",
+            "message": "数据目录",
+            "translation": "数据目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "正在获取抽卡记录...",
+            "message": "正在获取抽卡记录...",
+            "translation": "正在获取抽卡记录...",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "暂无抽卡记录，请先点击「获取/更新」",
+            "message": "暂无抽卡记录，请先点击「获取/更新」",
+            "translation": "暂无抽卡记录，请先点击「获取/更新」",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "卡池保底",
+            "message": "卡池保底",
+            "translation": "卡池保底",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "抽卡记录已更新",
+            "message": "抽卡记录已更新",
+            "translation": "抽卡记录已更新",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "链接已复制到剪切板",
+            "message": "链接已复制到剪切板",
+            "translation": "链接已复制到剪切板",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "请先选择一个目录",
+            "message": "请先选择一个目录",
+            "translation": "请先选择一个目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "未获取到链接，请先在游戏里打开抽卡记录",
+            "message": "未获取到链接，请先在游戏里打开抽卡记录",
+            "translation": "未获取到链接，请先在游戏里打开抽卡记录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "暂无抽卡账号，请先点击「获取/更新」",
+            "message": "暂无抽卡账号，请先点击「获取/更新」",
+            "translation": "暂无抽卡账号，请先点击「获取/更新」",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "当前账号的抽卡记录不存在",
+            "message": "当前账号的抽卡记录不存在",
+            "translation": "当前账号的抽卡记录不存在",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "总览",
+            "message": "总览",
+            "translation": "总览",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "总抽数",
+            "message": "总抽数",
+            "translation": "总抽数",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "星声",
+            "message": "星声",
+            "translation": "星声",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "五星",
+            "message": "五星",
+            "translation": "五星",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆平均",
+            "message": "5☆平均",
+            "translation": "5☆平均",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "四星",
+            "message": "四星",
+            "translation": "四星",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆不歪率",
+            "message": "5☆不歪率",
+            "translation": "5☆不歪率",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆UP数量",
+            "message": "5☆UP数量",
+            "translation": "5☆UP数量",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "五星时间线",
+            "message": "五星时间线",
+            "translation": "五星时间线",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "抽",
+            "message": "抽",
+            "translation": "抽",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆已垫",
+            "message": "5☆已垫",
+            "translation": "5☆已垫",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "4☆已垫",
+            "message": "4☆已垫",
+            "translation": "4☆已垫",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆UP平均",
+            "message": "5☆UP平均",
+            "translation": "5☆UP平均",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆统计",
+            "message": "5☆统计",
+            "translation": "5☆统计",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "4☆统计",
+            "message": "4☆统计",
+            "translation": "4☆统计",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "5☆最多/最少",
+            "message": "5☆最多/最少",
+            "translation": "5☆最多/最少",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "出货明细",
+            "message": "出货明细",
+            "translation": "出货明细",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "五星出货明细",
+            "message": "五星出货明细",
+            "translation": "五星出货明细",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "四星出货明细",
+            "message": "四星出货明细",
+            "translation": "四星出货明细",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "限定",
+            "message": "限定",
+            "translation": "限定",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "常驻",
+            "message": "常驻",
+            "translation": "常驻",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -218,6 +533,27 @@
             "fuzzy": true
         },
         {
+            "id": "使用帮助",
+            "message": "使用帮助",
+            "translation": "使用帮助",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "收起全部",
+            "message": "收起全部",
+            "translation": "收起全部",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "展开全部",
+            "message": "展开全部",
+            "translation": "展开全部",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
             "id": "启动游戏",
             "message": "启动游戏",
             "translation": "启动游戏",
@@ -246,6 +582,34 @@
             "fuzzy": true
         },
         {
+            "id": "启动参数",
+            "message": "启动参数",
+            "translation": "启动参数",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "新版启动器按资源档位分包, 不经过启动器直接打开游戏本体时, 需要用 -krqlv 指定已下载的档位",
+            "message": "新版启动器按资源档位分包, 不经过启动器直接打开游戏本体时, 需要用 -krqlv 指定已下载的档位",
+            "translation": "新版启动器按资源档位分包, 不经过启动器直接打开游戏本体时, 需要用 -krqlv 指定已下载的档位",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "可选值: sd 流畅 / hd 高清(默认) / uhd 极致; 与已下载的资源包不一致时游戏会重新下载对应资源",
+            "message": "可选值: sd 流畅 / hd 高清(默认) / uhd 极致; 与已下载的资源包不一致时游戏会重新下载对应资源",
+            "translation": "可选值: sd 流畅 / hd 高清(默认) / uhd 极致; 与已下载的资源包不一致时游戏会重新下载对应资源",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "在`鸣潮`页的`启动参数`里可直接编辑整串参数, 也可以用下拉框切换档位, 退出程序时会自动保存",
+            "message": "在`鸣潮`页的`启动参数`里可直接编辑整串参数, 也可以用下拉框切换档位, 退出程序时会自动保存",
+            "translation": "在`鸣潮`页的`启动参数`里可直接编辑整串参数, 也可以用下拉框切换档位, 退出程序时会自动保存",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
             "id": "B服官服切换",
             "message": "B服官服切换",
             "translation": "B服官服切换",
@@ -267,23 +631,93 @@
             "fuzzy": true
         },
         {
-            "id": "抽卡链接获取",
-            "message": "抽卡链接获取",
-            "translation": "抽卡链接获取",
+            "id": "启动游戏并在游戏内打开抽卡历史，再在`抽卡分析`页点击`获取/更新`，会从`鸣潮`页当前选中的服务器目录读取抽卡链接并拉取全部卡池记录",
+            "message": "启动游戏并在游戏内打开抽卡历史，再在`抽卡分析`页点击`获取/更新`，会从`鸣潮`页当前选中的服务器目录读取抽卡链接并拉取全部卡池记录",
+            "translation": "启动游戏并在游戏内打开抽卡历史，再在`抽卡分析`页点击`获取/更新`，会从`鸣潮`页当前选中的服务器目录读取抽卡链接并拉取全部卡池记录",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "启动游戏，游戏里打开抽卡记录后点击`获取抽卡链接`， 获取成功后会自动复制到剪切板里",
-            "message": "启动游戏，游戏里打开抽卡记录后点击`获取抽卡链接`， 获取成功后会自动复制到剪切板里",
-            "translation": "启动游戏，游戏里打开抽卡记录后点击`获取抽卡链接`， 获取成功后会自动复制到剪切板里",
+            "id": "`复制链接`可单独复制抽卡链接，成功后自动复制到剪切板",
+            "message": "`复制链接`可单独复制抽卡链接，成功后自动复制到剪切板",
+            "translation": "`复制链接`可单独复制抽卡链接，成功后自动复制到剪切板",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "选择与操作游戏",
-            "message": "选择与操作游戏",
-            "translation": "选择与操作游戏",
+            "id": "在`抽卡分析`页可切换账号查看各卡池的保底进度、五星明细与不歪率",
+            "message": "在`抽卡分析`页可切换账号查看各卡池的保底进度、五星明细与不歪率",
+            "translation": "在`抽卡分析`页可切换账号查看各卡池的保底进度、五星明细与不歪率",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "抽卡数据保存在配置文件同目录下的 data/账号ID/ 下，刷新功能需在链接有效期内使用，过期后请重新获取",
+            "message": "抽卡数据保存在配置文件同目录下的 data/账号ID/ 下，刷新功能需在链接有效期内使用，过期后请重新获取",
+            "translation": "抽卡数据保存在配置文件同目录下的 data/账号ID/ 下，刷新功能需在链接有效期内使用，过期后请重新获取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "游戏启动",
+            "message": "游戏启动",
+            "translation": "游戏启动",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "运行中",
+            "message": "运行中",
+            "translation": "运行中",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "未运行",
+            "message": "未运行",
+            "translation": "未运行",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "查看",
+            "message": "查看",
+            "translation": "查看",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "删除",
+            "message": "删除",
+            "translation": "删除",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "启动",
+            "message": "启动",
+            "translation": "启动",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "关闭进程",
+            "message": "关闭进程",
+            "translation": "关闭进程",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "注: 游戏本体的目录, 不是启动器的目录",
+            "message": "注: 游戏本体的目录, 不是启动器的目录",
+            "translation": "注: 游戏本体的目录, 不是启动器的目录",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "官服/b服切换",
+            "message": "官服/b服切换",
+            "translation": "官服/b服切换",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -337,72 +771,37 @@
             "fuzzy": true
         },
         {
-            "id": "删除",
-            "message": "删除",
-            "translation": "删除",
+            "id": "参数",
+            "message": "参数",
+            "translation": "参数",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "查看",
-            "message": "查看",
-            "translation": "查看",
+            "id": "例如: -krqlv=hd -windowed",
+            "message": "例如: -krqlv=hd -windowed",
+            "translation": "例如: -krqlv=hd -windowed",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "启动",
-            "message": "启动",
-            "translation": "启动",
+            "id": "资源档位 (-krqlv)",
+            "message": "资源档位 (-krqlv)",
+            "translation": "资源档位 (-krqlv)",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "注: 游戏本体的目录, 不是启动器的目录",
-            "message": "注: 游戏本体的目录, 不是启动器的目录",
-            "translation": "注: 游戏本体的目录, 不是启动器的目录",
+            "id": "新版启动器按资源档位分包, -krqlv 需与本机已下载的资源包一致, 否则会重新下载资源",
+            "message": "新版启动器按资源档位分包, -krqlv 需与本机已下载的资源包一致, 否则会重新下载资源",
+            "translation": "新版启动器按资源档位分包, -krqlv 需与本机已下载的资源包一致, 否则会重新下载资源",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
         {
-            "id": "官服/b服切换",
-            "message": "官服/b服切换",
-            "translation": "官服/b服切换",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "未配置服务器",
-            "message": "未配置服务器",
-            "translation": "未配置服务器",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "抽卡链接",
-            "message": "抽卡链接",
-            "translation": "抽卡链接",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "点击获取抽卡链接",
-            "message": "点击获取抽卡链接",
-            "translation": "点击获取抽卡链接",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "成功获取到抽卡链接后会自动复制到剪切板",
-            "message": "成功获取到抽卡链接后会自动复制到剪切板",
-            "translation": "成功获取到抽卡链接后会自动复制到剪切板",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "提示",
-            "message": "提示",
-            "translation": "提示",
+            "id": "启动游戏并打开抽卡历史后, 可在「抽卡分析」页获取/更新记录",
+            "message": "启动游戏并打开抽卡历史后, 可在「抽卡分析」页获取/更新记录",
+            "translation": "启动游戏并打开抽卡历史后, 可在「抽卡分析」页获取/更新记录",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -421,9 +820,9 @@
             "fuzzy": true
         },
         {
-            "id": "请先选择一个目录",
-            "message": "请先选择一个目录",
-            "translation": "请先选择一个目录",
+            "id": "添加游戏目录失败",
+            "message": "添加游戏目录失败",
+            "translation": "添加游戏目录失败",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -438,6 +837,27 @@
             "id": "启动失败",
             "message": "启动失败",
             "translation": "启动失败",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "已关闭游戏进程",
+            "message": "已关闭游戏进程",
+            "translation": "已关闭游戏进程",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "当前没有运行中的游戏进程",
+            "message": "当前没有运行中的游戏进程",
+            "translation": "当前没有运行中的游戏进程",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "关闭失败",
+            "message": "关闭失败",
+            "translation": "关闭失败",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -488,23 +908,9 @@
             "fuzzy": true
         },
         {
-            "id": "未获取到链接，请先在游戏里打开抽卡记录",
-            "message": "未获取到链接，请先在游戏里打开抽卡记录",
-            "translation": "未获取到链接，请先在游戏里打开抽卡记录",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "链接已复制到剪切板",
-            "message": "链接已复制到剪切板",
-            "translation": "链接已复制到剪切板",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "选择token",
-            "message": "选择token",
-            "translation": "选择token",
+            "id": "库街区账号",
+            "message": "库街区账号",
+            "translation": "库街区账号",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -537,20 +943,6 @@
             "fuzzy": true
         },
         {
-            "id": "签到",
-            "message": "签到",
-            "translation": "签到",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
-            "id": "获取小组件",
-            "message": "获取小组件",
-            "translation": "获取小组件",
-            "translatorComment": "Copied from source.",
-            "fuzzy": true
-        },
-        {
             "id": "小组件",
             "message": "小组件",
             "translation": "小组件",
@@ -568,6 +960,20 @@
             "id": "选择 token 后点击获取小组件",
             "message": "选择 token 后点击获取小组件",
             "translation": "选择 token 后点击获取小组件",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "签到",
+            "message": "签到",
+            "translation": "签到",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "获取小组件",
+            "message": "获取小组件",
+            "translation": "获取小组件",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -621,9 +1027,23 @@
             "fuzzy": true
         },
         {
+            "id": "达成",
+            "message": "达成",
+            "translation": "达成",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
             "id": "第三方工具",
             "message": "第三方工具",
             "translation": "第三方工具",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "尚未添加工具",
+            "message": "尚未添加工具",
+            "translation": "尚未添加工具",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -666,6 +1086,13 @@
             "id": "删除失败",
             "message": "删除失败",
             "translation": "删除失败",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "未找到该工具",
+            "message": "未找到该工具",
+            "translation": "未找到该工具",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         },
@@ -736,6 +1163,34 @@
             "id": "武器新旅唤取",
             "message": "武器新旅唤取",
             "translation": "武器新旅唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "角色联动唤取",
+            "message": "角色联动唤取",
+            "translation": "角色联动唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "武器联动唤取",
+            "message": "武器联动唤取",
+            "translation": "武器联动唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "角色忆旅唤取",
+            "message": "角色忆旅唤取",
+            "translation": "角色忆旅唤取",
+            "translatorComment": "Copied from source.",
+            "fuzzy": true
+        },
+        {
+            "id": "武器忆旅唤取",
+            "message": "武器忆旅唤取",
+            "translation": "武器忆旅唤取",
             "translatorComment": "Copied from source.",
             "fuzzy": true
         }

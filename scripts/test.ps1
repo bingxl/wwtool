@@ -4,7 +4,7 @@
   运行全量测试（根模块 + ui-mygo）。
 
 .DESCRIPTION
-  `task build` 会生成 ui-mygo/resource.syso，其中嵌入了 app.manifest 的
+  `task build` 会生成 ui-mygo/resource_windows_amd64.syso，其中嵌入了 app.manifest 的
   requireAdministrator 清单。syso 会被链接进该包的所有二进制，测试二进制
   也不例外，于是非管理员终端里 go test 会直接失败：
       fork/exec ...ui-mygo.test.exe: The requested operation requires elevation.
@@ -18,8 +18,8 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$syso = Join-Path $root 'ui-mygo\resource.syso'
-$bak  = Join-Path $root 'build\resource.syso.bak'
+$syso = Join-Path $root 'ui-mygo\resource_windows_amd64.syso'
+$bak  = Join-Path $root 'build\resource_windows_amd64.syso.bak'
 
 Push-Location $root
 try {
@@ -33,6 +33,13 @@ try {
 
   go test ./... wwtool/ui-mygo/...
   $code = $LASTEXITCODE
+
+  # 手机端视图(app_mobile.go)只在 android/mobile 标记下编译,
+  # 桌面主机用 mobile 标记跑同一份布局代码的冒烟测试
+  if ($code -eq 0) {
+    go test -tags mobile wwtool/ui-mygo/...
+    $code = $LASTEXITCODE
+  }
 }
 finally {
   if (Test-Path $bak) { Move-Item -Force $bak $syso }

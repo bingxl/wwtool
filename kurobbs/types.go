@@ -1,4 +1,4 @@
-package kujiequ
+package kurobbs
 
 import (
 	"fmt"
@@ -6,8 +6,8 @@ import (
 	"time"
 )
 
-// KujiequResponse 库街区 API 通用响应包装
-type KujiequResponse[T any] struct {
+// Response 库街区 API 通用响应包装
+type Response[T any] struct {
 	Code    int    `json:"code"`    // 响应码, 200 成功; 202 token 过期
 	Msg     string `json:"msg"`     // 提示信息
 	Success bool   `json:"success"` // token 有效时才有

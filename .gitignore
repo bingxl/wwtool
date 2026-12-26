@@ -1,10 +1,19 @@
-# 构建产物：task build 全部输出到 build/（含自签名证书备份 build/signing/）
+# 构建产物：task build 全部落在 build/，签名证书备份 build/signing/
+# 以及 Android 上传密钥 build/signing/android.jks 都不提交
 /build/
 *.exe
 *.syso
+*.apk
+*.aab
 
-# 临时目录：ui.Render 导出的布局快照等
+# 本地凭据（模板见 .env.example）
+.env
+
+# mygo 打包中间产物：Gradle 宿主在 ui-mygo/.mygo/
+/ui-mygo/.mygo/
+
+# 临时目录：ui.Render 截图/部分空壳目录
 /tmp/
 
-# 本机工具状态：项目记忆，不参与版本管理
+# 本地开发状态、记忆项目，不属于版本内容
 /.workbuddy/

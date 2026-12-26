@@ -1,6 +1,10 @@
+//go:build !android && !mobile
+
+// 桌面端视图冒烟测试(手机端布局见 view_mobile_test.go)。
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -9,19 +13,6 @@ import (
 	"wwtool/model"
 	"wwtool/service"
 )
-
-// setupTestApp 创建测试用的 App(使用临时配置文件, 不依赖真实环境)
-func setupTestApp(t *testing.T) *App {
-	t.Helper()
-	cfg, err := model.DefaultConfig()
-	if err != nil {
-		t.Fatalf("DefaultConfig: %v", err)
-	}
-	store := model.NewStore(model.FileStorage{
-		Path: filepath.Join(t.TempDir(), "config.yaml"),
-	})
-	return NewApp(service.New(store, cfg))
-}
 
 // renderTab 渲染指定 tab 的视图一帧, 捕获视图代码的运行时 panic
 func renderTab(t *testing.T, app *App, tab int) {
@@ -54,9 +45,9 @@ func TestViewWithDialogs(t *testing.T) {
 	renderTab(t, app, 0)
 
 	// 查看游戏信息对话框(默认配置下有选中项)
-	app.dialog.viewGameOpen = true
+	app.viewGameOpen = true
 	renderTab(t, app, 0)
-	app.dialog.viewGameOpen = false
+	app.viewGameOpen = false
 }
 
 // TestKujiequWidgetCards 覆盖库街区小组件卡片的各个渲染分支
@@ -222,6 +213,258 @@ func TestViewWithFormState(t *testing.T) {
 	renderTab(t, app, app.TabIndex(tabHelp))
 }
 
+// TestWuwaLaunchArgsView 启动参数文本框与 -krqlv 档位下拉的渲染与联动
+func TestWuwaLaunchArgsView(t *testing.T) {
+	app := setupTestApp(t)
+	// 启动参数卡片默认折叠, 测试需先展开才会渲染其内部控件与联动逻辑
+	app.wuwa.launchArgsOpen = true
+	tab := app.TabIndex(tabWuwa)
+	if tab < 0 {
+		t.Fatal("未找到鸣潮 tab")
+	}
+
+	// 默认参数来自配置
+	if app.wuwa.launchArgs != "-krqlv=hd" {
+		t.Fatalf("初始 launchArgs = %q, want %q", app.wuwa.launchArgs, "-krqlv=hd")
+	}
+	renderTab(t, app, tab)
+	if want := qualityLabel(app.svc.Wuwa.QualityLevels(), "hd"); app.wuwa.krqlv != want {
+		t.Fatalf("默认档位下拉 = %q, want %q", app.wuwa.krqlv, want)
+	}
+
+	// 手改参数串后应同步进 service, 下拉跟着变
+	app.wuwa.launchArgs = "-krqlv=uhd -windowed"
+	renderTab(t, app, tab)
+	if got := app.svc.Wuwa.LaunchArgs(); got != "-krqlv=uhd -windowed" {
+		t.Fatalf("同步后的配置参数 = %q", got)
+	}
+	if got := app.svc.Wuwa.Krqlv(); got != "uhd" {
+		t.Fatalf("Krqlv() = %q, want uhd", got)
+	}
+
+	// 非标准档位也不应让下拉渲染崩掉或显示空白
+	app.wuwa.launchArgs = "-krqlv=custom"
+	renderTab(t, app, tab)
+	if app.wuwa.krqlv != "custom" {
+		t.Fatalf("非标准档位下拉 = %q, want custom", app.wuwa.krqlv)
+	}
+
+	// 模拟下拉里选了 uhd: mygo 在视图构建结束后才写回绑定值,
+	// 紧接着重跑的那一遍 view 必须把它同步进参数串, 而不是覆盖回旧值
+	levels := app.svc.Wuwa.QualityLevels()
+	app.wuwa.launchArgs = "-krqlv=hd -windowed"
+	renderTab(t, app, tab)
+	app.wuwa.krqlv = qualityLabel(levels, "uhd")
+	renderTab(t, app, tab)
+	if got, want := app.svc.Wuwa.LaunchArgs(), "-krqlv=uhd -windowed"; got != want {
+		t.Fatalf("下拉选档后 LaunchArgs() = %q, want %q", got, want)
+	}
+	if got := app.wuwa.launchArgs; got != "-krqlv=uhd -windowed" {
+		t.Fatalf("下拉选档后文本框 = %q", got)
+	}
+
+	// 参数清空也要能正常渲染
+	app.wuwa.launchArgs = ""
+	renderTab(t, app, tab)
+}
+
+// TestWuwaServerButtonsView 单服/多服选中项下切服按钮分支都能正常渲染
+func TestWuwaServerButtonsView(t *testing.T) {
+	app := setupTestApp(t)
+	tab := app.TabIndex(tabWuwa)
+	if tab < 0 {
+		t.Fatal("未找到鸣潮 tab")
+	}
+	app.svc.Wuwa.Add("单服", "D:/Games/Single", false)
+
+	app.svc.Wuwa.Select("单服")
+	renderTab(t, app, tab)
+	if app.svc.Wuwa.CanSwitchServer() {
+		t.Fatal("单服选中项下 CanSwitchServer 应为 false")
+	}
+
+	// 默认配置自带的「国服」是多服项, 切换后按钮应重新可用
+	app.svc.Wuwa.Select("国服")
+	renderTab(t, app, tab)
+	if !app.svc.Wuwa.CanSwitchServer() {
+		t.Fatal("多服选中项下 CanSwitchServer 应为 true")
+	}
+
+	app.svc.Wuwa.Select("")
+	renderTab(t, app, tab)
+}
+
+// TestQualityLabelRoundtrip 档位取值与下拉展示名的相互转换
+func TestQualityLabelRoundtrip(t *testing.T) {
+	app := setupTestApp(t)
+	levels := app.svc.Wuwa.QualityLevels()
+	for _, lv := range levels {
+		if got := qualityLabel(levels, lv.Value); got != lv.Label {
+			t.Errorf("qualityLabel(%q) = %q, want %q", lv.Value, got, lv.Label)
+		}
+		if got := qualityValue(levels, lv.Label); got != lv.Value {
+			t.Errorf("qualityValue(%q) = %q, want %q", lv.Label, got, lv.Value)
+		}
+	}
+	if got := qualityLabel(levels, "custom"); got != "custom" {
+		t.Errorf("未知取值应原样返回, got %q", got)
+	}
+	if got := qualityValue(levels, "未知选项"); got != "" {
+		t.Errorf("未知选项应返回空串, got %q", got)
+	}
+}
+
+// TestGachaView 抽卡分析页的空数据/有数据/加载/错误/账号切换分支
+func TestGachaView(t *testing.T) {
+	app := setupTestApp(t)
+	tab := app.TabIndex(tabGacha)
+	if tab < 0 {
+		t.Fatal("未找到抽卡分析 tab")
+	}
+
+	// 空数据分支
+	renderTab(t, app, tab)
+
+	// 写入两个账号的样例数据
+	poolJSON := `{"角色活动唤取":[{"cardPoolType":"1","resourceId":9999,"qualityLevel":5,"resourceType":"角色","name":"限定角色","count":1,"time":"2026-05-01 12:00:00"},{"cardPoolType":"1","resourceId":1602,"qualityLevel":4,"resourceType":"角色","name":"四星角色","count":1,"time":"2026-04-20 12:00:00"}]}`
+	for _, id := range []string{"111111111", "222222222"} {
+		p := filepath.Join(app.svc.Gacha.DataDir(), id)
+		if err := os.MkdirAll(p, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(p, "pool.json"), []byte(poolJSON), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app.initGacha()
+	if app.gacha.selected != "222222222" || !app.gacha.hasData {
+		t.Fatalf("initGacha 应默认选中最后一个账号, 状态 = %+v", app.gacha)
+	}
+	renderTab(t, app, tab)
+
+	// 加载中 / 错误提示
+	app.gacha.loading = true
+	renderTab(t, app, tab)
+	app.gacha.loading = false
+	app.gacha.err = "测试错误"
+	renderTab(t, app, tab)
+	app.gacha.err = ""
+
+	// 展开卡池明细、勾选忽视首个五星
+	app.gacha.detailOpen["222222222|角色活动唤取"] = true
+	app.gacha.timelineOpen = true
+	app.gacha.skipFirstSSR = true
+	renderTab(t, app, tab)
+	if app.gacha.lastSkip != true {
+		t.Fatal("skipFirstSSR 变化未同步")
+	}
+
+	// 切换账号下拉框
+	app.gacha.selected = "111111111"
+	renderTab(t, app, tab)
+	if app.svc.Gacha.Selected() != "111111111" {
+		t.Fatalf("切换后 service 选中账号 = %q", app.svc.Gacha.Selected())
+	}
+
+	// 运行时外部新增账号目录, 无需重启即可出现在下拉列表
+	p3 := filepath.Join(app.svc.Gacha.DataDir(), "333333333")
+	if err := os.MkdirAll(p3, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(p3, "pool.json"), []byte(poolJSON), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	renderTab(t, app, tab)
+	found := false
+	for _, id := range app.gacha.accounts {
+		if id == "333333333" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("运行时新增的账号未出现在下拉列表: %v", app.gacha.accounts)
+	}
+}
+
+// TestGachaFormatHelpers 分析页格式化辅助函数
+func TestGachaFormatHelpers(t *testing.T) {
+	if got := percentText(0.505); got != "50.5%" {
+		t.Errorf("percentText(0.505) = %q", got)
+	}
+	if got := ratio(1, 4); got != 0.25 {
+		t.Errorf("ratio(1,4) = %v", got)
+	}
+	if got := ratio(1, 0); got != 0 {
+		t.Errorf("ratio(1,0) = %v", got)
+	}
+	if got := gachaDate("2026-05-01 12:00:00"); got != "2026-05-01" {
+		t.Errorf("gachaDate = %q", got)
+	}
+}
+
+// TestWuwaEmptyConfigAddPanelOpen 首次使用无游戏目录时自动展开添加面板
+func TestWuwaEmptyConfigAddPanelOpen(t *testing.T) {
+	cfg, err := model.DefaultConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.GamePaths = nil
+	cfg.LastSelectedPath = -1
+	store := model.NewStore(model.FileStorage{
+		Path: filepath.Join(t.TempDir(), "config.yaml"),
+	})
+	app := NewApp(service.New(store, cfg))
+	if !app.wuwa.addOpen {
+		t.Fatal("无游戏目录时应默认展开添加面板")
+	}
+	renderTab(t, app, app.TabIndex(tabWuwa))
+}
+
+// TestKujiequWidgetStates 库街区小组件的加载/错误/空数据/全部达成分支
+func TestKujiequWidgetStates(t *testing.T) {
+	app := setupTestApp(t)
+	tab := app.TabIndex(tabKujiequ)
+
+	app.kujiequ.loading = true
+	renderTab(t, app, tab)
+	app.kujiequ.loading = false
+	app.kujiequ.err = "网络错误"
+	renderTab(t, app, tab)
+	app.kujiequ.err = ""
+	renderTab(t, app, tab)
+
+	// 全部达成 + 无上限资源项, 覆盖进度条满值与窄/宽两种卡片布局
+	app.kujiequ.widgets = []service.WidgetView{
+		{ServerName: "鸣潮", RoleName: "A", HasSignIn: true, Items: []service.WidgetItemView{
+			{Name: "活跃度", Cur: 100, Total: 100, Done: true},
+			{Name: "结晶波片", Cur: 120, Total: 240},
+		}},
+	}
+	renderTab(t, app, tab)
+}
+
+// TestToolsViewWithSelection 已选工具时展示完整路径并可渲染添加面板
+func TestToolsViewWithSelection(t *testing.T) {
+	app := setupTestApp(t)
+	tab := app.TabIndex(tabTools)
+	app.svc.Tools.Add("D:/Tools/demo.exe")
+	app.tools.selected = "demo.exe"
+	app.tools.addOpen = true
+	renderTab(t, app, tab)
+	if got := app.svc.Tools.Path(app.tools.selected); got != "D:/Tools/demo.exe" {
+		t.Fatalf("Path = %q", got)
+	}
+}
+
+// TestHelpViewAllCollapsed 帮助页全折叠态也能正常渲染
+func TestHelpViewAllCollapsed(t *testing.T) {
+	app := setupTestApp(t)
+	for i := range app.help.docs {
+		app.help.docs[i].open = false
+	}
+	renderTab(t, app, app.TabIndex(tabHelp))
+}
+
 // TestTabIndex 验证 tab 定义表与标签列表一一对应
 func TestTabIndex(t *testing.T) {
 	app := setupTestApp(t)
@@ -229,7 +472,7 @@ func TestTabIndex(t *testing.T) {
 	if len(labels) == 0 {
 		t.Fatal("没有可用的 tab")
 	}
-	for i, id := range []string{tabWuwa, tabGenshin, tabKujiequ, tabTools, tabHelp} {
+	for i, id := range []string{tabWuwa, tabGacha, tabGenshin, tabKujiequ, tabTools, tabHelp} {
 		idx := app.TabIndex(id)
 		if idx >= 0 && idx >= len(labels) {
 			t.Fatalf("tab %s 的下标 %d 越界", id, idx)

@@ -4,32 +4,34 @@ import (
 	"log/slog"
 	"slices"
 
+	"wwtool/kurobbs"
 	"wwtool/model"
-	"wwtool/wuwa/kujiequ"
 )
 
 // Kujiequ 库街区签到与小组件
 type Kujiequ struct {
 	cfg *model.Config
 
-	// SelectedToken 当前选中的库街区 token
-	//
-	// 导出是因为界面框架的 Select 控件需要 *string 做双向绑定;
-	// 程序化设置请用 Select(), 不要直接赋值
-	SelectedToken string
+	// selected 当前选中的库街区 token
+	selected string
 }
 
 func newKujiequ(cfg *model.Config) *Kujiequ {
 	k := &Kujiequ{cfg: cfg}
 	if len(cfg.Tokens) != 0 {
-		k.SelectedToken = cfg.Tokens[0].Token
+		k.selected = cfg.Tokens[0].Token
 	}
 	return k
 }
 
+// Selected 返回当前选中的 token
+func (k *Kujiequ) Selected() string {
+	return k.selected
+}
+
 // Select 选中指定 token
 func (k *Kujiequ) Select(token string) {
-	k.SelectedToken = token
+	k.selected = token
 }
 
 // Tokens 返回所有 token 列表
@@ -51,22 +53,22 @@ func (k *Kujiequ) DeleteToken(token string) {
 	k.cfg.Tokens = slices.DeleteFunc(k.cfg.Tokens, func(t model.KujiequToken) bool {
 		return t.Token == token
 	})
-	if k.SelectedToken == token {
-		k.SelectedToken = ""
+	if k.selected == token {
+		k.selected = ""
 	}
 }
 
-// currentToken 把当前选中的 token 转成 kujiequ.Token, 未选中返回 ErrTokenNotSelected
-func (k *Kujiequ) currentToken() (kujiequ.Token, error) {
-	if k.SelectedToken == "" {
-		return kujiequ.Token{}, ErrTokenNotSelected
+// currentToken 把当前选中的 token 转成 kurobbs.Token, 未选中返回 ErrTokenNotSelected
+func (k *Kujiequ) currentToken() (kurobbs.Token, error) {
+	if k.selected == "" {
+		return kurobbs.Token{}, ErrTokenNotSelected
 	}
 	for _, t := range k.cfg.Tokens {
-		if t.Token == k.SelectedToken {
-			return kujiequ.Token(t), nil
+		if t.Token == k.selected {
+			return kurobbs.Token(t), nil
 		}
 	}
-	return kujiequ.Token{}, ErrTokenNotSelected
+	return kurobbs.Token{}, ErrTokenNotSelected
 }
 
 // Widgets 获取库街区小组件(网络请求, 耗时操作)
@@ -78,7 +80,7 @@ func (k *Kujiequ) Widgets() ([]WidgetView, error) {
 		return nil, err
 	}
 	slog.Info("开始获取小组件")
-	client := kujiequ.NewKujiequ(tk, nil)
+	client := kurobbs.NewClient(tk, nil)
 	raw, err := client.GetAllWidgets()
 	if err != nil {
 		return nil, err
@@ -99,5 +101,5 @@ func (k *Kujiequ) Signin() (string, error) {
 		slog.Error("获取库街区 token 失败", "err", err)
 		return "", err
 	}
-	return kujiequ.StartSign([]kujiequ.Token{tk}, nil), nil
+	return kurobbs.StartSign([]kurobbs.Token{tk}, nil), nil
 }

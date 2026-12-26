@@ -1,3 +1,6 @@
+//go:build !android && !mobile
+
+// 桌面端页面(手机版只有库街区, 见 app_mobile.go)。
 package main
 
 import (
@@ -73,6 +76,7 @@ func (a *App) runGenshin(c *ui.Context) {
 func (a *App) switchGenshinServer(c *ui.Context, server byte, label string) {
 	switch err := a.svc.Genshin.SwitchServer(server); {
 	case err == nil:
+		a.persist()
 		a.showInfo(T("切换成功"), T("已切换到%s服务器", label))
 	case errors.Is(err, service.ErrGenshinPathNotSet):
 		a.showInfo(T("切换失败"), T("请先选择原神游戏文件"))

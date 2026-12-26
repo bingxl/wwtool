@@ -1,8 +1,9 @@
 module wwtool
 
-go 1.25.3
+go 1.26.0
 
 require (
+	golang.org/x/sys v0.49.0
 	golang.org/x/text v0.30.0
 	gopkg.in/ini.v1 v1.67.0
 	gopkg.in/yaml.v3 v3.0.1

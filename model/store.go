@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"path/filepath"
 
 	"gopkg.in/yaml.v3"
 )
@@ -24,6 +25,16 @@ func NewStore(storage Storage) *Store {
 // DefaultStore 使用默认文件存储(fyne 兼容路径)创建 Store
 func DefaultStore() *Store {
 	return NewStore(DefaultFileStorage())
+}
+
+// DataDir 返回配置文件同目录下的 data 目录, 用于存放抽卡数据等附带文件
+//
+// 若存储后端不是文件系统实现, 回退到当前工作目录下的 data
+func (s *Store) DataDir() string {
+	if fs, ok := s.storage.(interface{ ConfigPath() string }); ok {
+		return filepath.Join(filepath.Dir(fs.ConfigPath()), "data")
+	}
+	return filepath.Join(".", "data")
 }
 
 // Load 读取配置
@@ -52,8 +63,27 @@ func (s *Store) Load() (*Config, error) {
 	if err := yaml.Unmarshal(data, cfg); err != nil {
 		return nil, fmt.Errorf("解析配置文件失败: %w", err)
 	}
+
+	// 兼容旧配置: 早期版本没有 launch-args 字段, 直接解析会得到空串,
+	// 而新版客户端不带 -krqlv 启动会失败, 因此补上默认参数。
+	migrateLaunchArgs(data, cfg)
+
 	slog.Debug("已加载配置文件", "config", cfg)
 	return cfg, nil
+}
+
+// migrateLaunchArgs 为旧配置补齐默认启动参数
+//
+// 用指针探查字段是否存在, 以区分"字段缺失"和"用户主动清空参数"——
+// 后者是合法配置, 不能每次启动都被重置回默认值。
+func migrateLaunchArgs(data []byte, cfg *Config) {
+	var probe struct {
+		LaunchArgs *string `yaml:"launch-args"`
+	}
+	if err := yaml.Unmarshal(data, &probe); err == nil && probe.LaunchArgs == nil {
+		cfg.LaunchArgs = DefaultLaunchArgs
+		slog.Debug("旧配置缺少 launch-args, 已补上默认启动参数", "args", DefaultLaunchArgs)
+	}
 }
 
 // Save 将配置写入存储后端
@@ -65,11 +95,11 @@ func (s *Store) Save(cfg *Config) error {
 		return errors.New("配置为 nil")
 	}
 
-	data, err := yaml.Marshal(cfg)
+	sum, err := yaml.Marshal(cfg)
 	if err != nil {
 		return fmt.Errorf("序列化配置失败: %w", err)
 	}
-	if err := s.storage.Write(data); err != nil {
+	if err := s.storage.Write(sum); err != nil {
 		return fmt.Errorf("写入配置文件失败: %w", err)
 	}
 	slog.Debug("已保存配置", "config", cfg)

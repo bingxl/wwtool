@@ -1,6 +1,6 @@
 package service
 
-import "wwtool/wuwa/kujiequ"
+import "wwtool/kurobbs"
 
 // WidgetView 小组件的展示视图
 //
@@ -69,7 +69,7 @@ var nameAliases = map[string]string{
 }
 
 // newWidgetView 把库街区的原始响应转换成展示视图
-func newWidgetView(w kujiequ.WidgetResponseData) WidgetView {
+func newWidgetView(w kurobbs.WidgetResponseData) WidgetView {
 	return WidgetView{
 		ServerName: w.ServerName,
 		RoleName:   w.RoleName,
@@ -82,14 +82,14 @@ func newWidgetView(w kujiequ.WidgetResponseData) WidgetView {
 //
 // 两个游戏的字段完全不同, 由各自的分支负责挑选;
 // 未知 gameId 返回空切片, 界面会显示"暂无数据"而不是渲染一堆零值
-func widgetItems(w kujiequ.WidgetResponseData) []WidgetItemView {
-	var raw []kujiequ.WidgetItemData
+func widgetItems(w kurobbs.WidgetResponseData) []WidgetItemView {
+	var raw []kurobbs.WidgetItemData
 	switch w.GameID {
 	case gameIDPunishingGrayRaven:
-		raw = []kujiequ.WidgetItemData{w.ActionData, w.DormData, w.ActiveData}
+		raw = []kurobbs.WidgetItemData{w.ActionData, w.DormData, w.ActiveData}
 		raw = append(raw, w.BossData...)
 	case gameIDWutheringWaves:
-		raw = []kujiequ.WidgetItemData{
+		raw = []kurobbs.WidgetItemData{
 			w.EnergyData, w.LivenessData, w.StoreEnergyData,
 			w.TowerData, w.SlashTowerData, w.NewTowerData, w.WeeklyData,
 		}

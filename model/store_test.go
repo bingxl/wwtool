@@ -22,6 +22,64 @@ func TestLoadDefaultWhenFileMissing(t *testing.T) {
 	if cfg.ExeName == "" {
 		t.Fatal("默认配置应包含可执行文件名")
 	}
+	if cfg.LaunchArgs != DefaultLaunchArgs {
+		t.Fatalf("默认启动参数 = %q, want %q", cfg.LaunchArgs, DefaultLaunchArgs)
+	}
+}
+
+// storeWithYAML 用给定的 YAML 内容构造一个 Store, 模拟用户已有的配置文件
+func storeWithYAML(t *testing.T, content string) *Store {
+	t.Helper()
+	fs := FileStorage{Path: filepath.Join(t.TempDir(), "config.yaml")}
+	if err := fs.Write([]byte(content)); err != nil {
+		t.Fatalf("写入测试配置: %v", err)
+	}
+	return NewStore(fs)
+}
+
+// TestLoadLaunchArgsCompat 旧配置缺字段时补默认值, 但用户显式配置的取值(含空串)必须保留
+func TestLoadLaunchArgsCompat(t *testing.T) {
+	tests := []struct {
+		name string
+		yaml string
+		want string
+	}{
+		{"旧配置缺少字段", "exe-name: \"Wuthering Waves.exe\"\n", DefaultLaunchArgs},
+		{"字段为空值", "exe-name: \"Wuthering Waves.exe\"\nlaunch-args: null\n", DefaultLaunchArgs},
+		{"用户主动清空", "exe-name: \"Wuthering Waves.exe\"\nlaunch-args: \"\"\n", ""},
+		{"用户自定义", "exe-name: \"Wuthering Waves.exe\"\nlaunch-args: \"-krqlv=uhd -windowed\"\n", "-krqlv=uhd -windowed"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := storeWithYAML(t, tt.yaml).Load()
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			if cfg.LaunchArgs != tt.want {
+				t.Fatalf("LaunchArgs = %q, want %q", cfg.LaunchArgs, tt.want)
+			}
+		})
+	}
+}
+
+// TestSaveLaunchArgsRoundtrip 修改后的启动参数应能持久化
+func TestSaveLaunchArgsRoundtrip(t *testing.T) {
+	store := tempStore(t)
+	cfg, err := store.Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	cfg.LaunchArgs = "-krqlv=sd -windowed"
+	if err := store.Save(cfg); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	got, err := store.Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if got.LaunchArgs != cfg.LaunchArgs {
+		t.Fatalf("LaunchArgs = %q, want %q", got.LaunchArgs, cfg.LaunchArgs)
+	}
 }
 
 // TestSaveLoadRoundtrip 保存后再读取, 关键字段应保持一致
